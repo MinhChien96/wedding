@@ -67,8 +67,9 @@ const people = [
 const names = order.map((i) => people[i]);
 const events = INVITE.events.filter((e) => !guest.side || e.side === 'all' || e.side === guest.side);
 const main = parts(INVITE.at.slice(0, 16));
-const plainEvents = events.filter((e) => !e.map);
-const soloEvent = plainEvents.length % 2 ? plainEvents[plainEvents.length - 1] : null;
+// Máy tính bảng xếp vé 2 cột: số vé lẻ thì vé cuối chiếm cả hàng
+const soloEvent = events.length % 2 ? events[events.length - 1] : null;
+const venueEvent = events.find((e) => e.map);
 
 // Hiệu ứng: phần tử có data-a="up|left|right|zoom|blur|flip|write|stamp|h" hiện ra khi cuộn tới, --d là độ trễ
 const dl = (s) => `style="--d:${+s.toFixed(2)}s"`;
@@ -102,6 +103,7 @@ function renderCard() {
         <p class="cd-kicker">Save the date</p>
         <div class="cd-arch-wrap" id="cdArch">
           <div class="cd-arch" id="cdMedia"><img class="cd-slide on" src="${esc(coverSrc())}" alt="Ảnh cưới ${esc(couple)}" /></div>
+          ${PHOTOS[1] ? `<figure class="cd-polaroid" aria-hidden="true"><img src="${esc(PHOTOS[1].thumb)}" alt="" /><figcaption class="script">forever</figcaption></figure>` : ''}
           <svg class="cd-badge" viewBox="0 0 120 120" aria-hidden="true">
             <defs><path id="cdCirc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
             <circle cx="60" cy="60" r="58" />
@@ -112,7 +114,10 @@ function renderCard() {
         <h1 class="script"><span class="nm">${esc(names[0].short)}</span> <span class="amp">&</span> <span class="nm">${esc(names[1].short)}</span></h1>
         <p class="cd-date"><span>${weekday(main)}</span>${dateDots}</p>
         ${guest.to ? `<p class="cd-to">Thân gửi <b>${esc(guest.to)}</b></p>` : ''}
-        <button class="cd-btn primary magnet cd-open" id="cdOpen">💌 Xem thiệp mời</button>
+        <div class="cd-cta">
+          <button class="cd-btn primary magnet cd-open" id="cdOpen">💌 Xem thiệp mời</button>
+          <button class="cd-btn magnet cd-open-3d" id="cdEnterTop">🎉 Vào tiệc 3D</button>
+        </div>
       </div>
       <button class="cd-scroll-hint" id="cdHint" aria-label="Cuộn xuống"><i></i></button>
     </section>
@@ -158,14 +163,13 @@ function renderCard() {
     <section class="cd-sec" id="cdEvents">
       ${eyebrow('Lịch trình')}
       <h2 class="cd-h" data-a="h">Ngày chung đôi</h2>
-      <div class="cd-events">
+      <div class="cd-events" style="--n:${Math.min(3, events.length)}">
       ${events.map((ev, i) => {
         const p = parts(ev.start);
         const end = ev.end ? parts(ev.end).t : '';
         const cal = calendarLinks(ev);
         // Máy tính bảng trở lên: 2 cột, sự kiện có bản đồ và sự kiện lẻ cuối cùng chiếm cả hàng
-        const wide = ev.map || (soloEvent && ev === soloEvent);
-        return `<article class="cd-event${wide ? ' has-map' : ''}" data-a="${i % 2 ? 'right' : 'left'}" ${dl(0.1)}>
+        return `<article class="cd-event${ev === soloEvent ? ' has-map' : ''}" data-a="${i % 2 ? 'right' : 'left'}" ${dl(0.1)}>
           <div class="tk-top">
             <div class="tk-time"><b>${esc(p.t)}</b>${end ? `<small>đến ${esc(end)}</small>` : ''}</div>
             <div class="tk-info">
@@ -182,12 +186,20 @@ function renderCard() {
               <a class="cd-btn" target="_blank" rel="noopener" href="${cal.google}">📅 Google Lịch</a>
               <a class="cd-btn" href="${cal.ics}" download="dam-cuoi-${i + 1}.ics">🍎 Lịch iPhone</a>
             </div>
-            ${ev.map ? `<div class="cd-map" data-q="${mapQuery(ev)}"></div>` : ''}
           </div>
         </article>`;
       }).join('')}
       </div>
-      ${INVITE.dress ? `<p class="cd-dress" data-a="up"><span>👗</span>Trang phục gợi ý: ${esc(INVITE.dress)}</p>` : ''}
+      ${venueEvent ? `<div class="cd-venue" data-a="up">
+        <div class="cd-venue-info">
+          <p class="cd-venue-k">📍 Địa điểm ${esc(venueEvent.name.toLowerCase())}</p>
+          <h3>${esc(venueEvent.place)}</h3>
+          <p>${esc(venueEvent.address || '')}</p>
+          <a class="cd-btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${mapQuery(venueEvent)}">🧭 Chỉ đường tới đây</a>
+          ${INVITE.dress ? `<p class="cd-dress"><span>👗</span>Trang phục gợi ý: ${esc(INVITE.dress)}</p>` : ''}
+        </div>
+        <div class="cd-map" data-q="${mapQuery(venueEvent)}"></div>
+      </div>` : INVITE.dress ? `<p class="cd-dress" data-a="up"><span>👗</span>Trang phục gợi ý: ${esc(INVITE.dress)}</p>` : ''}
     </section>
 
     <section class="cd-sec" id="cdAlbum">
@@ -201,13 +213,18 @@ function renderCard() {
     ${STORY.length ? `<section class="cd-sec" id="cdStory">
       ${eyebrow('Chuyện tình')}
       <h2 class="cd-h" data-a="h">Chuyện của chúng mình</h2>
-      <ol class="cd-story" id="cdStoryList">${STORY.map((s) => `<li data-a="left" ${dl(0.1)}><span class="cd-st-ic">${s.icon || '💗'}</span><small>${esc(s.when)}</small><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></li>`).join('')}</ol>
+      <ol class="cd-story" id="cdStoryList">${STORY.map((s, i) => `<li data-a="${i % 2 ? 'right' : 'left'}" ${dl(0.1)}><span class="cd-st-ic">${s.icon || '💗'}</span><small>${esc(s.when)}</small><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></li>`).join('')}</ol>
     </section>` : ''}
 
     <section class="cd-sec cd-card" id="cdRsvp">
       ${eyebrow('RSVP')}
       <h2 class="cd-h" data-a="h">Xác nhận tham dự</h2>
       <p class="cd-note" data-a="up">Để chuẩn bị chu đáo, bạn xác nhận giúp chúng mình${INVITE.rsvpBy ? ` trước ngày <b>${esc(INVITE.rsvpBy)}</b>` : ''} nhé!</p>
+      <ul class="cd-facts" data-a="up" ${dl(0.1)}>
+        <li><span>📅</span><b>${weekday(main)}, ${dateDots}</b><small>Tiệc bắt đầu lúc ${esc(main.t)}</small></li>
+        <li><span>📍</span><b>${esc(WEDDING.venue)}</b><small>${esc(venueEvent?.address || '')}</small></li>
+        ${INVITE.dress ? `<li><span>👗</span><b>Trang phục</b><small>${esc(INVITE.dress)}</small></li>` : ''}
+      </ul>
       <div id="rsvpBox" data-a="up" ${dl(0.15)}></div>
     </section>
 
@@ -255,6 +272,18 @@ function renderCard() {
       <button class="cd-btn" id="cdShare" data-a="zoom" ${dl(0.5)}>📤 Gửi thiệp cho bạn bè</button>
     </footer>
   </main>
+  <header class="cd-nav" id="cdNav">
+    <button class="cd-nav-logo" data-go="cdTop" aria-label="Lên đầu trang"><span class="script">${esc([...names[0].short][0] || '')}<i>&</i>${esc([...names[1].short][0] || '')}</span></button>
+    <nav>
+      <button data-go="cdInvite">Thiệp mời</button>
+      <button data-go="cdEvents">Lịch trình</button>
+      <button data-go="cdAlbum">Album</button>
+      ${STORY.length ? '<button data-go="cdStory">Chuyện tình</button>' : ''}
+      <button data-go="cdWish">Lời chúc</button>
+      <button data-go="cdParty">Tiệc 3D</button>
+    </nav>
+    <button class="cd-btn primary cd-nav-cta" data-go="cdRsvp">Xác nhận tham dự</button>
+  </header>
   <div class="cd-petals" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
   <div class="cd-progress" id="cdProg"></div>
   <nav class="cd-dock hidden" id="cdDock">
@@ -289,12 +318,14 @@ function renderCard() {
   const goTo = (id) => { const el = $(`#${id}`); if (el) scroller.scrollTo({ top: el.offsetTop, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); };
   $('#cdOpen').onclick = () => { if (!musicTouched) setMusic(true); goTo('cdInvite'); };
   $('#cdHint').onclick = () => goTo('cdInvite');
-  $('#cdDock').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) goTo(b.dataset.go); });
+  ['#cdDock', '#cdNav'].forEach((sel) => $(sel).addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) goTo(b.dataset.go); }));
   $('#cdEnter').onclick = enter3d;
+  $('#cdEnterTop').onclick = enter3d;
   $('#cdAllPhotos').onclick = () => openLightbox(PHOTOS, 0);
   $('#cdShare').onclick = share;
   $('#cdMusic').onclick = () => { musicTouched = true; setMusic(!musicOn); };
   $('#giftToggle')?.addEventListener('click', openGift);
+  if (desktop.matches && $('#giftToggle')) { $('#giftToggle').parentElement.remove(); $('#giftBox').classList.remove('hidden'); }
   $('#copyAcc')?.addEventListener('click', async (e) => {
     const b = e.currentTarget;
     try { await navigator.clipboard.writeText(WEDDING.gift.account); b.textContent = '✅ Đã copy'; } catch { /* trình duyệt chặn */ }
@@ -405,13 +436,14 @@ function renderCard() {
     }
   }, { root: scroller, rootMargin: '-45% 0px -50% 0px' });
   addEventListener('resize', moveInd);
-  ['cdInvite', 'cdEvents', 'cdAlbum', 'cdRsvp', 'cdParty'].forEach((id) => spy.observe($(`#${id}`)));
+  ['cdTop', 'cdInvite', 'cdEvents', 'cdAlbum', 'cdStory', 'cdRsvp', 'cdWish', 'cdGift', 'cdParty'].forEach((id) => { const el = $(`#${id}`); if (el) spy.observe(el); });
 
   // Cuộn: thanh tiến độ, ảnh bìa trôi chậm (parallax), đường thời gian chuyện tình tự vẽ
   const prog = $('#cdProg');
   const media = $('#cdMedia');
   const coverText = $('#cdCoverText');
   const story = $('#cdStoryList');
+  const nav = $('#cdNav');
   let ticking = false;
   const update = () => {
     ticking = false;
@@ -420,15 +452,14 @@ function renderCard() {
     const max = Math.max(1, scroller.scrollHeight - h);
     const sr = story?.getBoundingClientRect();
     prog.style.transform = `scaleX(${Math.min(1, st / max).toFixed(4)})`;
-    if (!desktop.matches && !reduceMotion.matches) {
+    nav.classList.toggle('scrolled', st > 30);
+    if (!reduceMotion.matches) {
       if (st < h * 1.2) {
         const k = Math.min(1, st / h);
         media.style.transform = `scale(${(1 + k * 0.12).toFixed(4)})`;
         coverText.style.transform = `translate3d(0, ${(st * 0.32).toFixed(1)}px, 0) scale(${(1 - k * 0.06).toFixed(4)})`;
         coverText.style.opacity = Math.max(0, 1 - st / (h * 0.7)).toFixed(3);
       }
-    } else if (coverText.style.transform) {
-      media.style.transform = coverText.style.transform = coverText.style.opacity = '';
     }
     if (sr) story.style.setProperty('--p', Math.min(1, Math.max(0, (h * 0.8 - sr.top) / sr.height)).toFixed(3));
   };

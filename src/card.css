@@ -201,7 +201,9 @@
 .cd-date span { font-family: var(--font); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--blush); color: var(--rose-deep); }
 .cd-to { margin: 12px 0 0; font-size: 14px; padding: 7px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.95); }
 .cd-to b { color: var(--rose-deep); }
-.cd-open { margin-top: 18px; padding: 13px 28px !important; font-size: 15px !important; }
+.cd-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.cd-open { padding: 13px 28px !important; font-size: 15px !important; }
+.cd-polaroid, .cd-nav, .cd-facts { display: none; }
 .go .cd-mono { animation: cFade 0.8s 0.1s both; }
 .go .cd-mono circle { animation: cDraw 1.8s 0.2s ease-in-out forwards; }
 @keyframes cDraw { to { stroke-dashoffset: 0; } }
@@ -221,7 +223,7 @@
 @keyframes cWrite { from { opacity: 1; clip-path: inset(-30% 100% -30% -12%); } to { opacity: 1; clip-path: inset(-30% -12% -30% -12%); } }
 .go .cd-date { animation: cRise 1s 2.1s var(--ease) both; }
 .go .cd-to { animation: cRise 1s 2.3s var(--ease) both; }
-.go .cd-open { animation: cRise 1s 2.5s var(--ease) both; }
+.go .cd-cta { animation: cRise 1s 2.5s var(--ease) both; }
 .go .cd-scroll-hint { animation: cFade 1s 3.2s both; }
 .cd-scroll-hint {
   position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; width: 24px; height: 38px; padding: 0;
@@ -333,6 +335,11 @@
 .cd-ev-btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .cd-map { margin-top: 14px; border-radius: 16px; overflow: hidden; height: 220px; background: var(--blush); }
 .cd-map iframe { width: 100%; height: 100%; border: 0; }
+.cd-venue { margin-top: 22px; padding: 18px; border-radius: 26px; text-align: left; background: rgba(255, 255, 255, 0.86); border: 1px solid #fff; box-shadow: 0 24px 48px -30px rgba(182, 74, 114, 0.5); }
+.cd-venue-k { margin: 0 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rose); }
+.cd-venue h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 26px; font-weight: 600; line-height: 1.15; }
+.cd-venue-info > p:not([class]) { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+.cd-venue .cd-dress { margin-top: 14px; background: var(--blush); }
 .cd-dress { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; padding: 12px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.6); font-size: 13.5px; color: var(--muted); text-align: left; }
 .cd-dress span { font-size: 22px; }
 
@@ -545,7 +552,7 @@
   .cd-arch-wrap { --ah: clamp(180px, 38svh, 300px); }
   .cd-mono { display: none; }
   .cd-kicker { margin-bottom: 12px; }
-  .cd-open { margin-top: 12px; }
+  .cd-cta { margin-top: 12px; }
 }
 /* Điện thoại xoay ngang: ảnh vòm bên trái, chữ bên phải */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -556,7 +563,7 @@
   .cd-cover-inner > :not(.cd-arch-wrap) { grid-column: 2; }
   .cd-cover h1 { margin: 0; font-size: clamp(44px, 12vh, 60px); }
   .cd-kicker { margin: 0 0 14px; }
-  .cd-open { margin-top: 10px; }
+  .cd-cta { margin-top: 10px; }
   .cd-dock { padding: 3px; bottom: max(6px, env(safe-area-inset-bottom)); }
   .cd-dock button { flex-direction: row; justify-content: center; gap: 6px; font-size: 15px; padding: 6px 2px; }
   .cd-dock-ind { top: 3px; bottom: 3px; }
@@ -606,31 +613,171 @@
   .cd-dock button { font-size: 20px; }
   .cd-dock button span { font-size: 11.5px; }
 }
-/* Máy tính: bìa vòm cố định bên trái, nội dung cuộn bên phải */
+/* ================= Máy tính: bố cục website toàn màn hình ================= */
 @media (min-width: 1024px) {
-  #card { --cw: clamp(560px, 46vw, 760px); }
-  .cd { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) var(--cw); grid-auto-rows: max-content; scrollbar-width: thin; scrollbar-color: rgba(212, 101, 139, 0.4) transparent; }
-  .cd > * { grid-column: 2; min-width: 0; }
-  .cd-cover { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 0; align-self: start; height: 100vh; min-height: 0; padding: 40px; }
-  .cd-cover::after { content: ''; position: absolute; right: 0; top: 8%; bottom: 8%; width: 1px; background: linear-gradient(transparent, rgba(196, 154, 114, 0.5), transparent); }
-  .cd-arch-wrap { --ah: min(58vh, 600px); max-width: 80%; }
-  .cd-badge { width: 120px; }
-  .cd-cover h1 { font-size: clamp(84px, 6.6vw, 116px); }
-  .cd-scroll-hint { display: none; }
-  .cd-ribbon { margin: 40px -10px 10px; }
-  .cd-sec { padding: 96px clamp(48px, 5vw, 80px); }
-  .cd-card { margin: 26px clamp(20px, 2.4vw, 36px); padding: 80px clamp(40px, 4.5vw, 72px); }
-  .cd-wishes.wall { margin-inline: calc(-1 * clamp(48px, 5vw, 80px)); }
-  .cd-dock { left: calc(100% - var(--cw) / 2); width: min(560px, calc(var(--cw) - 48px)); }
-  .cd-dock.hidden { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
-  .cd-music { right: 22px; top: 20px; }
-  .cd-np { right: 78px; top: 25px; }
-  .cd-progress { left: calc(100% - var(--cw)); }
+  #card { --px: max(56px, calc((100vw - 1200px) / 2)); }
+  .cd { max-width: none; }
+  .cd-dock { display: none !important; }
+
+  /* Thanh menu trên cùng: trong suốt ở đầu trang, thành kính mờ khi cuộn */
+  .cd-nav {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 4; height: 72px; display: flex; align-items: center; gap: 24px;
+    padding: 0 calc(var(--px) + 58px) 0 var(--px); transition: background 0.4s, box-shadow 0.4s, border-color 0.4s; border-bottom: 1px solid transparent;
+  }
+  .cd-nav.scrolled { background: rgba(255, 250, 252, 0.8); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border-color: rgba(212, 101, 139, 0.12); box-shadow: 0 14px 30px -24px rgba(182, 74, 114, 0.55); }
+  .cd-nav-logo { width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 1px solid rgba(196, 154, 114, 0.6); background: rgba(255, 255, 255, 0.6); display: grid; place-items: center; }
+  .cd-nav-logo span { font-size: 22px; color: var(--rose-deep); line-height: 1; }
+  .cd-nav-logo i { font-style: normal; font-size: 14px; color: var(--gold); margin: 0 1px; }
+  .cd-nav nav { flex: 1; display: flex; justify-content: center; gap: 4px; }
+  .cd-nav nav button { position: relative; border: none; background: transparent; padding: 9px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); transition: color 0.3s, background 0.3s; }
+  .cd-nav nav button::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--grad); transform: scaleX(0); transition: transform 0.45s var(--spring); }
+  .cd-nav nav button:hover { transform: none; box-shadow: none; color: var(--rose-deep); }
+  .cd-nav nav button.on { color: var(--rose-deep); }
+  .cd-nav nav button.on::after, .cd-nav nav button:hover::after { transform: scaleX(1); }
+  .cd-nav-cta { padding: 11px 22px !important; font-size: 13.5px !important; }
+  .cd-nav, .cd-music { animation: cFade 1s 0.4s both; }
+  .cd-music { top: 14px; right: var(--px); z-index: 6; }
+  .cd-np { top: 82px; right: var(--px); }
+  .cd-progress { z-index: 5; }
+
+  /* Phần mở đầu: chữ lớn bên trái, ảnh vòm + polaroid bên phải */
+  .cd-cover { min-height: 100vh; padding: 120px var(--px) 90px; }
+  .cd-cover-inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); column-gap: 72px; align-items: center; justify-items: start; text-align: left; }
+  .cd-cover-inner > :not(.cd-arch-wrap) { grid-column: 1; }
+  .cd-arch-wrap { grid-column: 2; grid-row: 1 / span 7; justify-self: center; --ah: min(70vh, 640px); max-width: none; }
+  .cd-mono { display: none; }
+  .cd-kicker { font-size: 15px; margin-bottom: 0; }
+  .cd-cover h1 { margin: 0.32em 0 18px -0.04em; font-size: clamp(104px, 9.6vw, 168px); line-height: 0.98; text-shadow: none; }
+  .cd-cover h1 .nm:first-child { display: block; }
+  .cd-cover h1 .amp { margin-left: 0.9em; }
+  .cd-date { font-size: 30px; }
+  .cd-date span { font-size: 12px; }
+  .cd-to { margin-top: 20px; font-size: 15px; }
+  .cd-cta { justify-content: flex-start; gap: 12px; margin-top: 30px; }
+  .cd-open { padding: 16px 32px !important; font-size: 16px !important; }
+  .cd-open-3d { padding: 16px 28px; font-size: 16px; }
+  .cd-badge { width: 132px; right: -12%; bottom: 16%; }
+  .cd-polaroid {
+    display: block; position: absolute; left: -30%; bottom: -5%; z-index: 3; width: 44%; margin: 0; padding: 10px 10px 40px;
+    background: #fff; border-radius: 6px; box-shadow: 0 34px 50px -26px rgba(74, 44, 61, 0.5); rotate: -8deg; opacity: 0;
+  }
+  .cd-polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+  .cd-polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 28px; color: var(--rose-deep); }
+  .go .cd-polaroid { animation: cPolaroid 1.3s 1.7s var(--spring) both; }
+  @keyframes cPolaroid { from { opacity: 0; transform: translate(-40px, 50px) rotate(-14deg); } to { opacity: 1; transform: none; } }
+  .cd-ribbon { margin: 0 -24px; padding: 16px 0; }
+  .cd-ribbon span { font-size: 28px; padding: 0 22px; }
+
+  /* Khung chung các phần */
+  .cd-sec { padding: 120px var(--px); }
+  .cd-h { font-size: clamp(54px, 4.8vw, 76px); margin-bottom: 34px; }
+  .cd-eyebrow { font-size: 12.5px; }
+  .cd-note { font-size: 15.5px; }
+  .cd-card { width: calc(100% - 2 * var(--px) + 96px); max-width: 1296px; margin: 48px auto; padding: 96px 80px; border-radius: 48px; }
+
+  /* Thiệp mời kiểu truyền thống: nhà trai bên trái – nội dung giữa – nhà gái bên phải */
+  #cdInvite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr); column-gap: 44px; align-items: center; }
+  #cdInvite > * { grid-column: 2; }
+  #cdInvite .cd-families { display: contents; }
+  #cdInvite .cd-fam { grid-row: 1 / span 12; align-self: center; padding: 40px 22px; border-radius: 28px; }
+  #cdInvite .cd-fam:first-child { grid-column: 1; }
+  #cdInvite .cd-fam:last-child { grid-column: 3; }
+  #cdInvite .cd-fam h4 { font-size: 13px; margin-bottom: 12px; }
+  #cdInvite .cd-fam p { font-size: 16px; margin: 4px 0; }
+  #cdInvite .cd-fam small { font-size: 13px; margin-top: 10px; }
+  #cdInvite .cd-fam::before { content: '囍'; display: block; margin-bottom: 10px; font-family: serif; font-size: 22px; color: rgba(200, 29, 37, 0.55); }
+  .cd-hy { justify-self: center; font-size: 56px; }
+  .cd-quote { font-size: 23px; max-width: 600px; }
+  .cd-names .script { font-size: 48px; }
+  .cd-guest { font-size: 64px !important; }
+  .cd-when b { font-size: 84px; }
+  .cd-when span { font-size: 20px; min-width: 130px; }
+  .cd-time { font-size: 16px; }
+
+  /* Đếm ngược: chữ bên trái, 4 vòng bên phải */
+  #cdCount { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 72px; align-items: center; text-align: left; background: rgba(255, 255, 255, 0.38); }
+  #cdCount > * { grid-column: 1; }
+  #cdCount .cd-eyebrow { justify-self: start; }
+  #cdCount .cd-count { grid-column: 2; grid-row: 1 / span 3; max-width: none; margin: 0; gap: 18px; }
+  #cdCount .cd-h { margin-bottom: 12px; }
+  .cd-count > div { border-radius: 32px; }
+  .cd-count b { font-size: 58px; }
+  .cd-count span { font-size: 13px; }
+  .cd-count-date { margin-top: 6px; font-size: 22px; }
+
+  /* Lịch trình: vé xếp hàng ngang + khối địa điểm có bản đồ lớn */
+  .cd-events { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 24px; }
+  .cd-event, .cd-event.has-map { grid-column: auto; display: flex; flex-direction: column; }
+  .cd-event .tk-top, .cd-event:not(.has-map) .tk-top { flex: 1; flex-direction: column; padding: 22px 22px 20px; }
+  .cd-event .tk-time, .cd-event:not(.has-map) .tk-time { width: auto; align-self: stretch; display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 14px; }
+  .cd-event .tk-time b { font-size: 34px; }
+  .cd-event h3 { font-size: 28px; }
+  .tk-bot { padding: 18px 22px 22px; }
+  .cd-event { transition: transform 0.5s var(--ease), opacity 0.9s var(--ease) var(--d, 0s); }
+  .cd-venue { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 36px; align-items: center; margin-top: 28px; padding: 28px 28px 28px 40px; border-radius: 34px; }
+  .cd-venue h3 { font-size: 38px; }
+  .cd-venue .cd-map { height: 360px; margin: 0; border-radius: 24px; }
+
+  /* Album: bento 4 cột */
+  .cd-grid { grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(150px, 13vw, 210px); gap: 14px; }
+  .cd-ph { border-radius: 26px; }
+  .cd-ph.ph-xl { grid-row: span 2; }
+  .cd-ph.ph-land { grid-column: span 1; grid-row: span 1; }
+  #cdAllPhotos { display: flex; width: fit-content; margin: 30px auto 0; padding: 14px 40px; }
+
+  /* Chuyện tình: đường thời gian ở giữa, thẻ so le hai bên */
+  #cdStory { background: rgba(255, 255, 255, 0.38); }
+  .cd-story { max-width: 1000px; margin-inline: auto; padding: 0; }
+  .cd-story::before, .cd-story::after { left: 50%; margin-left: -1px; top: 18px; bottom: 40px; }
+  .cd-story li { width: calc(50% - 52px); margin: 0 0 26px; padding: 22px 24px; }
+  .cd-story li:nth-child(even) { margin-left: calc(50% + 52px); }
+  .cd-story li:nth-child(n + 2) { margin-top: -54px; }
+  .cd-story li:nth-child(odd) { text-align: right; }
+  .cd-st-ic { left: auto; right: -72px; top: 20px; width: 40px; height: 40px; font-size: 19px; }
+  .cd-story li:nth-child(even) .cd-st-ic { right: auto; left: -72px; }
+  .cd-story h4 { font-size: 26px; }
+
+  /* Xác nhận tham dự: lời mời bên trái, biểu mẫu bên phải */
+  #cdRsvp { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); column-gap: 72px; align-items: start; text-align: left; }
+  #cdRsvp > * { grid-column: 1; }
+  #cdRsvp .cd-eyebrow { justify-self: start; }
+  #cdRsvp #rsvpBox { grid-column: 2; grid-row: 1 / span 4; }
+  #cdRsvp .cd-form, #cdRsvp .cd-done { max-width: none; }
+  #cdRsvp .cd-h { font-size: clamp(52px, 4.4vw, 68px); }
+  .cd-facts { display: grid; gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .cd-facts li { display: grid; grid-template-columns: 46px 1fr; column-gap: 14px; align-items: center; padding: 14px 16px; border-radius: 20px; background: linear-gradient(160deg, #fff7fa, #fdeaf1); }
+  .cd-facts span { grid-row: 1 / span 2; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: #fff; }
+  .cd-facts b { font-size: 15px; }
+  .cd-facts small { font-size: 13px; color: var(--muted); }
+
+  /* Lời chúc: biểu mẫu gọn giữa, tường chạy tràn hết chiều ngang */
+  #wishForm { max-width: 640px; }
+  .cd-wishes.wall { margin-inline: calc(-1 * var(--px)); gap: 16px; }
+  .wall .cd-wish { width: 320px; }
+
+  /* Mừng cưới: chữ bên trái, thẻ ngân hàng + QR bên phải */
+  #cdGift { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 64px; align-items: center; text-align: left; background: rgba(255, 255, 255, 0.38); }
+  #cdGift > * { grid-column: 1; }
+  #cdGift .cd-eyebrow { justify-self: start; }
+  #cdGift .cd-gift { grid-column: 2; grid-row: 1 / span 4; flex-flow: row wrap; justify-content: center; align-items: center; gap: 22px; margin: 0; }
+  .cd-bank { width: 380px; }
+  .cd-gift img { width: 200px; }
+
+  /* Tiệc 3D: băng rôn ngang, lâu đài lớn bên phải */
+  .cd-party { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); column-gap: 48px; align-items: center; text-align: left; padding: 80px 88px; border-radius: 52px; }
+  .cd-party > * { grid-column: 1; }
+  .cd-party > div:first-child { grid-column: 2; grid-row: 1 / span 4; justify-self: center; }
+  .cd-party-ic { font-size: 180px; }
+  .cd-party p { max-width: 580px; margin-inline: 0; font-size: 17px; }
+  .cd-party .cd-btn.wide { width: auto; max-width: none; padding: 17px 44px; }
+
+  .cd-foot { padding: 70px var(--px) 90px; }
+  .cd-foot .script { font-size: 120px; }
+  .cd-foot p { font-size: 16px; }
   .lb-stage { padding: 0 80px; }
 }
 @media (min-width: 1600px) {
-  .cd-sec { padding: 110px 96px; }
-  .cd-grid { grid-auto-rows: 140px; gap: 12px; }
+  .cd-grid { grid-auto-rows: 230px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
