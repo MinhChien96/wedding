@@ -20,8 +20,16 @@ Mở link là thấy **thiệp cưới 2D** nhẹ, mở nhanh trên điện tho�
 - **Xác nhận tham dự (RSVP)**: có đến không, mấy người, khách nhà trai/nhà gái, lời nhắn. Lưu ở Firebase `wedding/rsvp`.
 - **Lời chúc**: gửi từ thiệp, dùng chung sổ lưu bút với tiệc 3D.
 - **Hộp mừng cưới**: mã VietQR + số tài khoản (nút copy).
-- **Link riêng từng khách**: `?to=Anh%20Tuấn&side=trai` → thiệp ghi "Kính mời Anh Tuấn", chỉ hiện lễ của nhà trai (và các lễ chung), thứ tự hai họ / tên cô dâu chú rể theo bên mời; vào tiệc 3D được điền sẵn tên.
-- **Trang quản lý `?admin`**: tạo link mời hàng loạt (mỗi dòng `Tên | trai/gai`, copy từng link hoặc tất cả), thống kê xác nhận tham dự (số người, theo từng bên), tải file CSV mở bằng Excel, xem toàn bộ lời chúc.
+- **Thiệp riêng cho từng khách** (link `?g=<mã khách>`): mở ra là bì thư "Thân gửi Anh Tuấn & người thương"; thiệp ghi "Trân trọng kính mời Anh Tuấn cùng người thương", tự đổi "Kính gửi / Kính mời" với người lớn (cô, chú, bác, ông bà, gia đình…), có **lời nhắn riêng** dành cho khách đó, chỉ hiện lễ của bên mời, form xác nhận điền sẵn tên và số người, vào tiệc 3D được điền sẵn tên. Link cũ `?to=Tên&side=trai` vẫn dùng được.
+- **Ô xem trước khi gửi link** (Zalo, Messenger, Facebook): trên Vercel, `middleware.js` tự điền tên khách vào tiêu đề – ví dụ "💌 Thân mời Anh Tuấn & người thương – Thiệp cưới Chiến & Xim".
+- **Sổ khách mời – trang quản lý `?admin`**:
+  - Thêm khách: xưng hô (Anh, Chị, Em, Bạn, Cô, Chú, Bác, Thầy, Ông bà, Gia đình…), tên, mời kèm (người thương / gia đình / bạn bè), khách nhà trai hay nhà gái, lời nhắn riêng; xem trước dòng chữ sẽ in trên thiệp.
+  - Nhập nhiều khách một lúc: dán `Xưng hô | Tên | Bên | Mời kèm | Lời nhắn` hoặc copy nguyên các cột từ Excel / Google Sheets.
+  - Mỗi khách: **📋 Copy lời mời** (tin nhắn + link, dán vào Zalo/Messenger), **📤 Gửi** (điện thoại mở bảng chia sẻ để chọn Zalo, Messenger…), 👀 Xem thử thiệp của khách (không tính là khách đã xem), **▦ QR** (thẻ QR có tên khách, tải về in kèm thiệp giấy), sửa, xoá.
+  - Theo dõi trạng thái: 📨 đã gửi (tự đánh dấu khi copy/gửi, bấm để đổi), 👀 đã mở thiệp (bao nhiêu máy, lúc nào), ✅/❌ xác nhận tham dự; thống kê, lọc, tìm kiếm, xuất Excel.
+  - Mẫu tin nhắn gửi kèm sửa được, có các ô tự điền `{loi_moi}`, `{ten}`, `{ngay}`, `{dia_diem}`, `{link}`…
+  - Link quản lý có dạng `?admin=<khoá>`: khoá chính là "mật khẩu" của sổ khách mời, tự tạo lần đầu mở `?admin`. Lưu link này để mở trên máy khác, **đừng gửi cho khách**.
+  - Các tab Xác nhận (thống kê theo bên, tải CSV) và Lời chúc như trước.
 - **Ảnh xem trước khi gửi link** qua Zalo / Messenger / Facebook (`og:image` = `public/og.jpg`).
 - **Ảnh cưới trong tiệc 3D**: 6 giá vẽ trưng ảnh hai bên lối vào ở Cổng đón khách, tự đổi ảnh; bấm vào khung (hoặc lại gần → "🖼️ Xem album ảnh cưới") để xem ảnh lớn.
 - Vào thẳng tiệc 3D, bỏ qua thiệp: thêm `?3d` vào link.
@@ -98,5 +106,5 @@ Web là site tĩnh (Vite), realtime dùng Firebase Realtime Database nên deploy
 
 - **Vercel**: Import repo → Framework Vite (tự nhận) → Deploy. Build `npm run build`, output `dist`.
 - **Ảnh xem trước khi gửi link**: Zalo/Facebook cần đường dẫn ảnh tuyệt đối. Trên Vercel tự lấy tên miền production; nơi khác đặt `VITE_SITE_URL=https://ten-mien-cua-ban` trong `.env` (hoặc biến môi trường lúc build). Đổi ảnh xong có thể làm mới bộ nhớ đệm của Facebook ở developers.facebook.com/tools/debug.
-- **Firebase**: cấu hình nằm trong `src/firebase.js`. Dán nội dung `database.rules.json` vào Firebase Console → Realtime Database → Rules → Publish (thay cho test mode, vốn hết hạn sau 30 ngày).
-- Dữ liệu nằm dưới nhánh `wedding/`: `presence` (người đang mở trang), `peers` (khách đã vào), `st` (vị trí), `events` (chat/hiệu ứng/cảm xúc, tự dọn sau 15 giây), `wishes` (sổ lưu bút), `likes` (tim cho lời chúc), `boards` (Bảng vàng), `rsvp` (xác nhận tham dự từ thiệp, mỗi máy một dòng). ⚠️ Nhớ dán lại `database.rules.json` mới lên Firebase, nếu không nút "Gửi xác nhận" sẽ báo lỗi. Dữ liệu dưới `wedding/` ai cũng đọc được (giống sổ lưu bút) nên đừng hỏi số điện thoại/địa chỉ trong form xác nhận.
+- **Firebase**: cấu hình nằm trong `src/fbconfig.js`. Dán nội dung `database.rules.json` vào Firebase Console → Realtime Database → Rules → Publish (thay cho test mode, vốn hết hạn sau 30 ngày).
+- Dữ liệu nằm dưới nhánh `wedding/`: `presence` (người đang mở trang), `peers` (khách đã vào), `st` (vị trí), `events` (chat/hiệu ứng/cảm xúc, tự dọn sau 15 giây), `wishes` (sổ lưu bút), `likes` (tim cho lời chúc), `boards` (Bảng vàng), `rsvp` (xác nhận tham dự từ thiệp, mỗi máy một dòng), `guests` (tên khách để hiện thiệp – chỉ đọc được từng khách khi biết mã, không liệt kê được cả danh sách), `views` (lượt mở thiệp của từng khách), `vault/<khoá>` (sổ khách mời đầy đủ, chỉ ai có link quản lý mới đọc/ghi được). ⚠️ Nhớ dán lại `database.rules.json` mới lên Firebase, nếu không trang quản lý không lưu được khách và nút "Gửi xác nhận" sẽ báo lỗi. Các nhánh còn lại (sổ lưu bút, xác nhận tham dự…) ai cũng đọc được nên đừng hỏi số điện thoại/địa chỉ trong form xác nhận. Không có đăng nhập nên ai biết mã một khách vẫn có thể sửa tên hiển thị của khách đó – mã dài 8 ký tự ngẫu nhiên nên khó đoán.

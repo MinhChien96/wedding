@@ -1,5 +1,6 @@
 // Thiệp cưới online: trang đầu tiên khi mở link. Nhẹ (không tải Three.js) – bấm "Vào tiệc cưới 3D" mới tải main.js.
-// Link riêng: ?to=<tên khách>&side=trai|gai · Bỏ qua thiệp vào thẳng tiệc 3D: ?3d · Trang quản lý: ?admin
+// Link riêng từng khách: ?g=<id> (tạo ở trang quản lý ?admin) · link cũ ?to=<tên>&side=trai|gai vẫn dùng được
+// Bỏ qua thiệp vào thẳng tiệc 3D: ?3d
 import './style.css';
 import './card.css';
 import { WEDDING, INVITE, STORY } from './config.js';
@@ -7,6 +8,8 @@ import { PHOTOS, ALBUM_DEMO, coverSrc } from './album.js';
 import { openLightbox } from './lightbox.js';
 import { Music } from './audio.js';
 import { YTAudio } from './ytaudio.js';
+import { ROOT, rest, deviceUid } from './fbconfig.js';
+import { guestLabel, guestFull, withText, greeting, partySize, isGuestId, publicRecord } from './guests.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,12 +23,45 @@ const couple = `${WEDDING.groom} & ${WEDDING.bride}`;
 
 // ---------- Khách được mời (từ link riêng, nhớ lại cho lần mở sau) ----------
 const params = new URLSearchParams(location.search);
-const saved = store.get('wedding-guest') || {};
-const guest = {
-  to: (params.get('to') || saved.to || '').trim().slice(0, 40),
-  side: SIDES[params.get('side')] ? params.get('side') : (params.has('to') ? '' : saved.side || ''),
-};
-if (params.has('to')) store.set('wedding-guest', guest);
+const isAdmin = params.has('admin');
+// Bản lưu cũ chỉ có { to, side }
+const savedRaw = store.get('wedding-guest') || {};
+const saved = savedRaw.n ? savedRaw : { n: savedRaw.to || '', s: savedRaw.side || '' };
+
+// Link ?g=<id>: đọc thông tin khách qua REST (nhanh, chưa cần tải Firebase SDK), lỗi mạng thì dùng bản đã lưu
+async function resolveGuest() {
+  const gid = (params.get('g') || '').toLowerCase();
+  if (isGuestId(gid)) {
+    if (!(saved.g === gid)) card0.innerHTML = '<div class="cd-splash"><i>💌</i><p>Đang mở thiệp mời…</p></div>';
+    try {
+      const r = await fetch(rest(`${ROOT}/guests/${gid}`), { signal: AbortSignal.timeout?.(5000) });
+      const d = r.ok ? await r.json() : null;
+      if (d?.n) return { ...publicRecord(d), g: gid };
+    } catch { /* mạng lỗi */ }
+    if (saved.g === gid) return saved;
+  }
+  if (params.has('to')) {
+    const s = params.get('side');
+    return { n: params.get('to').trim().slice(0, 40), s: SIDES[s] ? s : '' };
+  }
+  return saved;
+}
+const card0 = document.querySelector('#card');
+const G = isAdmin ? {} : await resolveGuest();
+if (params.has('g') || params.has('to')) store.set('wedding-guest', G);
+const guest = { ...G, to: guestLabel(G), full: guestFull(G), with: withText(G), side: G.s || '', msg: G.m || '', g: G.g || '' };
+const greet = greeting(G);
+if (guest.to) document.title = `💌 ${greet} ${guest.full} – Thiệp cưới ${couple}`;
+
+// Ghi nhận khách đã mở thiệp (mỗi phiên một lần, bỏ qua khi cô dâu chú rể xem thử từ trang quản lý)
+if (guest.g && !params.has('preview')) {
+  try {
+    if (!sessionStorage.getItem(`wedding-seen-${guest.g}`)) {
+      sessionStorage.setItem(`wedding-seen-${guest.g}`, '1');
+      fetch(rest(`${ROOT}/views/${guest.g}/${deviceUid()}`), { method: 'PUT', body: JSON.stringify(Date.now()), keepalive: true }).catch(() => {});
+    }
+  } catch { /* chế độ riêng tư */ }
+}
 
 // ---------- Firebase (tải khi cần) ----------
 let fbP = null;
@@ -113,7 +149,7 @@ function renderCard() {
         </div>
         <h1 class="script"><span class="nm">${esc(names[0].short)}</span> <span class="amp">&</span> <span class="nm">${esc(names[1].short)}</span></h1>
         <p class="cd-date"><span>${weekday(main)}</span>${dateDots}</p>
-        ${guest.to ? `<p class="cd-to">Thân gửi <b>${esc(guest.to)}</b></p>` : ''}
+        ${guest.to ? `<p class="cd-to">${greet} <b>${esc(guest.full)}</b></p>` : ''}
         <div class="cd-cta">
           <button class="cd-btn primary magnet cd-open" id="cdOpen">💌 Xem thiệp mời</button>
           <button class="cd-btn magnet cd-open-3d" id="cdEnterTop">🎉 Vào tiệc 3D</button>
@@ -139,6 +175,7 @@ function renderCard() {
       <div class="cd-invitee">
         <p data-a="up">Trân trọng kính mời</p>
         <p class="script cd-guest" data-a="write" ${dl(0.25)}>${esc(guest.to || 'Quý khách')}</p>
+        ${guest.with ? `<p class="cd-with" data-a="up" ${dl(0.45)}>cùng ${esc(guest.with)}</p>` : ''}
         <p data-a="up" ${dl(0.5)}>tới dự bữa tiệc chung vui cùng gia đình chúng tôi</p>
       </div>
       <div class="cd-when">
@@ -148,7 +185,12 @@ function renderCard() {
       </div>
       <p class="cd-time" data-a="up">Vào lúc <b>${esc(main.t.replace(':', ' giờ '))}</b> · ${esc(WEDDING.venue)}</p>
       ${INVITE.lunar ? `<p class="cd-lunar" data-a="up" ${dl(0.15)}>(${esc(INVITE.lunar)})</p>` : ''}
-      <p class="cd-small" data-a="up" ${dl(0.25)}>Sự hiện diện của ${guest.to ? esc(guest.to) : 'quý khách'} là niềm vinh hạnh cho gia đình chúng tôi!</p>
+      <p class="cd-small" data-a="up" ${dl(0.25)}>Sự hiện diện của ${guest.to ? esc(guest.full) : 'quý khách'} là niềm vinh hạnh cho gia đình chúng tôi!</p>
+      ${guest.msg ? `<div class="cd-pnote" data-a="up" ${dl(0.2)}>
+        <span class="cd-pnote-k">✉️ Lời nhắn riêng cho ${esc(guest.to)}</span>
+        <p>${esc(guest.msg)}</p>
+        <b class="script">${esc(couple)}</b>
+      </div>` : ''}
     </section>
 
     <section class="cd-sec" id="cdCount">
@@ -300,7 +342,7 @@ function renderCard() {
     <div class="env-hearts" aria-hidden="true">${'<i>❤</i>'.repeat(10)}</div>
     <div class="env-head">
       <p class="env-kicker">Wedding Invitation</p>
-      ${guest.to ? `<p class="env-to">Thân gửi</p><p class="script env-name">${esc(guest.to)}</p>` : '<p class="script env-name">Thiệp mời</p>'}
+      ${guest.to ? `<p class="env-to">${greet}</p><p class="script env-name">${esc(guest.to)}</p>${guest.with ? `<p class="env-with">&amp; ${esc(guest.with)}</p>` : ''}` : '<p class="script env-name">Thiệp mời</p>'}
     </div>
     <div class="env" id="envBox" role="button" tabindex="0" aria-label="Mở thiệp">
       <div class="env-back"></div>
@@ -599,7 +641,7 @@ function renderRsvp() {
     $('#rsvpEdit').onclick = () => { box.dataset.edit = '1'; renderRsvp(); };
     return;
   }
-  const v = mine || { name: guest.to, go: true, n: 1, side: guest.side, note: '' };
+  const v = mine || { name: guest.to, go: true, n: partySize(G), side: guest.side, note: '' };
   box.innerHTML = `<form class="cd-form" id="rsvpForm">
     <input id="rName" maxlength="40" required placeholder="Họ tên *" value="${esc(v.name || '')}" />
     <div class="cd-seg" id="rGo" style="--n:2;--i:${v.go ? 0 : 1}">
@@ -639,7 +681,7 @@ function renderRsvp() {
   $('#rsvpForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.submitter || $('#rsvpForm button.primary');
-    const data = { name: $('#rName').value.trim().slice(0, 40), go, n: go ? n : 0, side: $('#rSide').value, note: $('#rNote').value.trim().slice(0, 200), to: guest.to, at: Date.now() };
+    const data = { name: $('#rName').value.trim().slice(0, 40), go, n: go ? n : 0, side: $('#rSide').value, note: $('#rNote').value.trim().slice(0, 200), to: guest.full.slice(0, 40), g: guest.g, at: Date.now() };
     if (!data.name) return;
     btn.disabled = true;
     btn.textContent = 'Đang gửi...';
@@ -806,89 +848,10 @@ async function enter3d() {
 }
 $('#btnCard')?.addEventListener('click', () => showCard(true));
 
-// ---------- Trang quản lý: ?admin ----------
-async function renderAdmin() {
-  card.classList.add('admin');
-  const lines = store.get('wedding-guest-list') || 'Anh Tuấn | trai\nChị Hoa | gai\nGia đình bác Minh | trai';
-  card.innerHTML = `<main class="cd ad">
-    <h1 class="script">${esc(couple)}</h1>
-    <p class="cd-note">Trang quản lý thiệp mời – chỉ mình bạn biết đường dẫn này.</p>
-    <div class="cd-seg" id="adTabs" style="--n:3;--i:0"><button class="on" data-t="links">🔗 Tạo link mời</button><button data-t="rsvp">✅ Xác nhận</button><button data-t="wish">💌 Lời chúc</button></div>
-    <section data-p="links">
-      <p class="cd-note">Mỗi dòng một khách: <code>Tên hiển thị | trai</code> hoặc <code>| gai</code> (bỏ trống = cả hai bên).</p>
-      <textarea id="adList" rows="7">${esc(lines)}</textarea>
-      <label class="cd-row">Địa chỉ web <input id="adBase" value="${esc(location.origin + location.pathname)}" /></label>
-      <div class="cd-row"><button class="cd-btn primary" id="adMake">Tạo link</button><button class="cd-btn" id="adCopyAll">📋 Copy tất cả</button></div>
-      <div id="adLinks"></div>
-    </section>
-    <section data-p="rsvp" class="hidden"><div id="adStats"></div><button class="cd-btn" id="adCsv">⬇️ Tải file Excel (CSV)</button><div id="adRsvp" class="ad-table"></div></section>
-    <section data-p="wish" class="hidden"><div id="adWish"></div></section>
-  </main>`;
-  $('#adTabs').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-t]');
-    if (!b) return;
-    $('#adTabs').querySelectorAll('button').forEach((x, i) => { x.classList.toggle('on', x === b); if (x === b) $('#adTabs').style.setProperty('--i', i); });
-    card.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('hidden', p.dataset.p !== b.dataset.t));
-  });
-  let made = [];
-  const make = () => {
-    store.set('wedding-guest-list', $('#adList').value);
-    const base = $('#adBase').value.trim();
-    made = $('#adList').value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter(([n]) => n).map(([name, side = '']) => {
-      const s = side.toLowerCase().replace('nhà ', '').replace('nha ', '');
-      const sd = s.startsWith('t') ? 'trai' : s.startsWith('g') ? 'gai' : '';
-      return { name, side: sd, url: `${base}?to=${encodeURIComponent(name)}${sd ? `&side=${sd}` : ''}` };
-    });
-    $('#adLinks').innerHTML = made.map((m, i) => `<div class="ad-link"><b>${esc(m.name)}</b>${m.side ? ` <small>${SIDES[m.side]}</small>` : ''}<input readonly value="${esc(m.url)}" /><button class="cd-btn sm" data-c="${i}">📋</button><a class="cd-btn sm" target="_blank" href="${esc(m.url)}">👀</a></div>`).join('');
-  };
-  $('#adMake').onclick = make;
-  $('#adLinks').addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-c]');
-    if (!b) return;
-    const m = made[+b.dataset.c];
-    try { await navigator.clipboard.writeText(`Thân mời ${m.name} tới dự đám cưới ${couple} 💍\n${m.url}`); b.textContent = '✅'; } catch { /* bỏ qua */ }
-  });
-  $('#adCopyAll').onclick = async (e) => {
-    if (!made.length) make();
-    try { await navigator.clipboard.writeText(made.map((m) => `${m.name}: ${m.url}`).join('\n')); e.target.textContent = '✅ Đã copy'; } catch { /* bỏ qua */ }
-  };
-  make();
-
-  let rows = [];
-  const fb = await firebase();
-  fb.onValue(fb.ref(fb.db, `${fb.ROOT}/rsvp`), (snap) => {
-    rows = [];
-    snap.forEach((s) => { rows.push(s.val()); });
-    rows.sort((a, b) => b.at - a.at);
-    const yes = rows.filter((r) => r.go);
-    const people = (side) => yes.filter((r) => side === undefined || r.side === side).reduce((a, r) => a + (r.n || 0), 0);
-    $('#adStats').innerHTML = `<div class="ad-stats">
-      <div><b>${rows.length}</b><span>phản hồi</span></div><div><b>${people()}</b><span>người sẽ đến</span></div>
-      <div><b>${people('trai')}</b><span>nhà trai</span></div><div><b>${people('gai')}</b><span>nhà gái</span></div>
-      <div><b>${people('')}</b><span>cả hai bên</span></div><div><b>${rows.length - yes.length}</b><span>không đến</span></div></div>`;
-    $('#adRsvp').innerHTML = rows.length ? `<table><tr><th>Tên</th><th>Đến?</th><th>Số người</th><th>Bên</th><th>Lời nhắn</th><th>Lúc</th></tr>${rows.map((r) => `<tr>
-      <td>${esc(r.name)}${r.to && r.to !== r.name ? `<br><small>link: ${esc(r.to)}</small>` : ''}</td><td>${r.go ? '✅' : '❌'}</td><td>${r.n || 0}</td>
-      <td>${esc(SIDES[r.side] || 'Cả hai')}</td><td>${esc(r.note || '')}</td><td><small>${new Date(r.at).toLocaleString('vi-VN')}</small></td></tr>`).join('')}</table>` : '<p class="cd-note">Chưa có ai xác nhận.</p>';
-  }, (err) => { $('#adStats').innerHTML = `<p class="cd-err">Không đọc được dữ liệu (${esc(err.message)}). Bạn đã cập nhật Rules trong database.rules.json lên Firebase chưa?</p>`; });
-  $('#adCsv').onclick = () => {
-    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = [['Tên', 'Link mời', 'Tham dự', 'Số người', 'Bên', 'Lời nhắn', 'Thời gian']]
-      .concat(rows.map((r) => [r.name, r.to, r.go ? 'Có' : 'Không', r.n || 0, SIDES[r.side] || 'Cả hai', r.note, new Date(r.at).toLocaleString('vi-VN')]))
-      .map((r) => r.map(q).join(',')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([`﻿${csv}`], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'xac-nhan-tham-du.csv';
-    a.click();
-  };
-  const ws = await fb.get(fb.ref(fb.db, `${fb.ROOT}/wishes`)).catch(() => null);
-  const list = [];
-  ws?.forEach((s) => { list.push(s.val()); });
-  $('#adWish').innerHTML = `<p class="cd-note">${list.length} lời chúc (gồm cả lời chúc gửi trong tiệc 3D)</p>${list.reverse().map((w) => `<div class="cd-wish"><p>${esc(w.text)}</p><small>— <b>${esc(w.name)}</b> · ${esc(w.sub || '')} · ${new Date(w.time).toLocaleString('vi-VN')}${w.gift ? ' · 🧧' : ''}</small></div>`).join('')}`;
-}
-
 // ---------- Khởi động ----------
-if (params.has('admin')) {
-  renderAdmin();
+if (isAdmin) {
+  // Trang quản lý tải riêng, không làm nặng thiệp gửi khách
+  import('./admin.js').then((m) => m.renderAdmin(card));
 } else {
   renderCard();
   if (params.has('3d') || location.hash === '#3d') enter3d();
