@@ -277,6 +277,9 @@
 .cd-fam { padding: 14px 8px; border-radius: 20px; background: linear-gradient(160deg, #fff5f8, #fdeaf1); }
 .cd-families h4 { margin: 0 0 6px; font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose); }
 .cd-families p { margin: 2px 0; font-weight: 600; font-size: 13.5px; }
+.cd-families p i { display: block; font-style: normal; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; color: var(--muted); }
+.cd-families p span { white-space: nowrap; }
+.cd-families p + p { margin-top: 6px; }
 .cd-families small { color: var(--muted); font-size: 11.5px; display: block; margin-top: 4px; line-height: 1.4; }
 .cd-names { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 26px; }
 .cd-names > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -630,6 +633,7 @@
   .cd-card { margin-inline: 8px; padding: 48px 16px; }
   .cd-families { gap: 6px; }
   .cd-families p { font-size: 12.5px; }
+  .cd-families p span { white-space: normal; }
   .tk-top { gap: 10px; padding: 16px 12px; }
   .tk-time { width: 66px; }
   .tk-time b { font-size: 22px; }
@@ -781,6 +785,7 @@
   #cdInvite .cd-fam:last-child { grid-column: 3; }
   #cdInvite .cd-fam h4 { font-size: 13px; margin-bottom: 12px; }
   #cdInvite .cd-fam p { font-size: 16px; margin: 4px 0; }
+  #cdInvite .cd-fam p i { font-size: 12px; margin-bottom: 1px; }
   #cdInvite .cd-fam small { font-size: 13px; margin-top: 10px; }
   #cdInvite .cd-fam::before { content: '囍'; display: block; margin-bottom: 10px; font-family: serif; font-size: 22px; color: rgba(200, 29, 37, 0.55); }
   .cd-hy { justify-self: center; font-size: 56px; }

@@ -4,7 +4,7 @@
 // Có lỗi gì (mạng, không tìm thấy khách…) thì để nguyên trang gốc.
 import { WEDDING, INVITE } from './src/config.js';
 import { ROOT, rest } from './src/fbconfig.js';
-import { guestFull, inviteVerb, isElder, isGuestId, publicRecord } from './src/guests.js';
+import { guestFull, inviteVerb, isElder, isGuestId, partyOf, publicRecord } from './src/guests.js';
 
 export const config = { matcher: '/' };
 
@@ -27,16 +27,12 @@ export async function guestFromUrl(url, fetchImpl = fetch) {
   return to ? { n: to.slice(0, 40) } : null;
 }
 
-const DOW = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-// "17:30 Chủ nhật 20.12.2026 tại Vườn tiệc …" theo tiệc của bên mời khách; không rõ bên thì không ghi giờ / nơi
+// "11:00 Chủ nhật 20.12.2026 tại Nhà văn hóa …" theo tiệc của bên mời khách; không rõ bên thì không ghi giờ / nơi
 export function partyText(side) {
-  const ev = side && (INVITE.events || []).find((e) => e.kind === 'tiec' && e.side === side);
-  if (!ev?.start) return '';
-  const [d, t = ''] = ev.start.split('T');
-  const [Y, M, D] = d.split('-').map(Number);
-  const dow = DOW[new Date(Date.UTC(Y, M - 1, D)).getUTCDay()];
+  const p = partyOf(INVITE.events, side);
+  if (!p) return '';
   const pad = (n) => String(n).padStart(2, '0');
-  return `${t.slice(0, 5)} ${dow} ${pad(D)}.${pad(M)}.${Y}${ev.place ? ` tại ${ev.place}` : ''}`;
+  return `${p.time} ${p.dow} ${pad(p.D)}.${pad(p.M)}.${p.Y}${p.place ? ` tại ${p.place}` : ''}`;
 }
 
 export function personalize(html, g, pageUrl = '') {

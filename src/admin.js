@@ -1,8 +1,8 @@
 // Trang quản lý thiệp mời: ?admin=<khoá>. Đường dẫn có khoá chính là "mật khẩu" của sổ khách mời –
 // mở trên máy khác cũng dùng đúng link đó. Chỉ tải khi mở trang quản lý nên không làm nặng thiệp.
-import { WEDDING } from './config.js';
+import { WEDDING, INVITE } from './config.js';
 import { ROOT } from './fbconfig.js';
-import { TITLES, WITH, guestLabel, guestFull, inviteVerb, greeting, newGuestId, publicRecord, parseGuestLines, DEFAULT_TPL, fillTemplate } from './guests.js';
+import { TITLES, WITH, guestLabel, guestFull, inviteVerb, greeting, newGuestId, publicRecord, parseGuestLines, DEFAULT_TPL, fillTemplate, partyOf } from './guests.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -109,9 +109,15 @@ export async function renderAdmin(card) {
   let editing = '';
   const viewSubs = {};
 
-  const varsOf = (id, g) => ({
-    loi_moi: inviteVerb(g), ten: guestFull(g), cap_doi: couple, ngay: `lúc ${WEDDING.time}, ${WEDDING.dateLong}`, dia_diem: WEDDING.venue, link: linkOf(id),
-  });
+  // Giờ, ngày, nơi theo tiệc của bên mời khách (khách nhà gái → tiệc nhà gái); chưa chọn bên → tiệc nhà trai
+  const varsOf = (id, g) => {
+    const p = partyOf(INVITE.events, g.s || 'trai');
+    return {
+      loi_moi: inviteVerb(g), ten: guestFull(g), cap_doi: couple,
+      ngay: p ? `lúc ${p.time.replace(':', 'h')}, ${p.dow}, ngày ${p.D} tháng ${p.M} năm ${p.Y}` : `lúc ${WEDDING.time}, ${WEDDING.dateLong}`,
+      dia_diem: p?.place || WEDDING.venue, link: linkOf(id),
+    };
+  };
   const messageOf = (id) => fillTemplate(tpl, varsOf(id, guests[id]));
   const statusOf = (id) => {
     const r = rsvpBy[id];

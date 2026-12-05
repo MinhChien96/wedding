@@ -96,6 +96,11 @@ const mapQuery = (ev) => encodeURIComponent([ev.place, ev.address].filter(Boolea
 const card = $('#card');
 const order = guest.side === 'gai' ? [1, 0] : [0, 1];
 const families = order.map((i) => INVITE.families[i]).filter(Boolean);
+// "Ông Nguyễn Văn Chính" → chữ "Ông" nhỏ phía trên, họ tên giữ trên một dòng
+const parentLine = (v) => {
+  const m = String(v || '').match(/^(Ông|Bà|Cụ)\s+(.+)$/);
+  return m ? `<p><i>${m[1]}</i> <span>${esc(m[2])}</span></p>` : `<p>${esc(v)}</p>`;
+};
 const people = [
   { name: INVITE.groomFull || WEDDING.groom, short: WEDDING.groom, role: 'Chú rể', child: INVITE.families[0]?.child },
   { name: INVITE.brideFull || WEDDING.bride, short: WEDDING.bride, role: 'Cô dâu', child: INVITE.families[1]?.child },
@@ -193,7 +198,7 @@ function renderCard() {
       <div class="cd-hy" data-a="stamp">囍</div>
       <p class="cd-quote" data-a="blur" ${dl(0.3)}>“${esc(INVITE.quote)}”</p>
       <div class="cd-families">
-        ${families.map((f, i) => `<div class="cd-fam" data-a="${i ? 'right' : 'left'}" ${dl(0.15 + i * 0.15)}><h4>${esc(f.title)}</h4><p>${esc(f.father)}</p><p>${esc(f.mother)}</p><small>${esc(f.address)}</small></div>`).join('')}
+        ${families.map((f, i) => `<div class="cd-fam" data-a="${i ? 'right' : 'left'}" ${dl(0.15 + i * 0.15)}><h4>${esc(f.title)}</h4>${parentLine(f.father)}${parentLine(f.mother)}<small>${esc(f.address)}</small></div>`).join('')}
       </div>
       <p class="cd-small" data-a="up">Trân trọng báo tin lễ thành hôn của con chúng tôi</p>
       <div class="cd-names">
@@ -205,7 +210,7 @@ function renderCard() {
         <p data-a="up">Trân trọng kính mời</p>
         <p class="script cd-guest" data-a="write" ${dl(0.25)}>${esc(guest.to || 'Quý khách')}</p>
         ${guest.with ? `<p class="cd-with" data-a="up" ${dl(0.45)}>cùng ${esc(guest.with)}</p>` : ''}
-        <p data-a="up" ${dl(0.5)}>tới dự bữa tiệc chung vui cùng gia đình chúng tôi</p>
+        <p data-a="up" ${dl(0.5)}>tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi</p>
       </div>
       <div class="cd-when">
         <span data-a="left" ${dl(0.2)}>${weekday(main)}</span>

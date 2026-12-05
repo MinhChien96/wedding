@@ -34,6 +34,16 @@ export function publicRecord(g) {
   return out;
 }
 
+// Tiệc cưới của bên mời khách (trai / gai) trong INVITE.events → { time, dow, D, M, Y, place }
+const DOW = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+export function partyOf(events, side) {
+  const ev = side && (events || []).find((e) => e.kind === 'tiec' && e.side === side);
+  if (!ev?.start) return null;
+  const [d, t = ''] = ev.start.split('T');
+  const [Y, M, D] = d.split('-').map(Number);
+  return { time: t.slice(0, 5), dow: DOW[new Date(Date.UTC(Y, M - 1, D)).getUTCDay()], D, M, Y, place: ev.place || '' };
+}
+
 export const DEFAULT_TPL = '💌 {loi_moi} {ten} tới dự lễ cưới của {cap_doi} vào {ngay} tại {dia_diem}.\nThiệp mời dành riêng cho {ten}: {link}';
 export const fillTemplate = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 

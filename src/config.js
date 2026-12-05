@@ -4,8 +4,8 @@ export const WEDDING = {
   bride: 'Xim',
   date: '20.12.2026',
   dateLong: 'Chủ nhật, ngày 20 tháng 12 năm 2026',
-  time: '17:30',
-  venue: 'Vườn tiệc Ocean Garden',
+  time: '11:00',
+  venue: 'Nhà văn hóa thôn Đại Bản',
   hashtag: '#ChienXimWedding',
 
   // Nhạc nền: đặt file bài hát vào public/music/i-do.mp3 (bạn cần có bản quyền/quyền sử dụng file).
@@ -37,9 +37,9 @@ export const WEDDING = {
 // Ảnh cưới: chạy `npm run album -- <thư-mục-ảnh-gốc>` để thu nhỏ ảnh vào public/album/ và tạo src/album.json.
 // Link riêng cho từng khách tạo ở trang quản lý ?admin (khách nhà trai chỉ thấy lễ nhà trai, khách nhà gái chỉ thấy lễ nhà gái).
 // Ngày âm lịch tự tính theo ngày dương, không cần điền.
-// ⚠️ CẦN BỔ SUNG = thông tin đang để tạm, cần cô dâu chú rể gửi lại.
+// Thông tin lễ cưới theo thiệp giấy. ⚠️ CẦN BỔ SUNG = thông tin đang để tạm, cần cô dâu chú rể gửi lại.
 export const INVITE = {
-  // Ảnh dùng ở từng chỗ trên thiệp (thứ tự trong public/album theo tên file gốc IMG_1728 → 01 … IMG_1738 → 10)
+  // Ảnh dùng ở từng chỗ trên thiệp (thứ tự trong public/album theo tên file gốc IMG_1728 → 01 … IMG_1743 → 13)
   photos: {
     cover: '/album/03.webp', // bìa: ảnh trong khung vòm
     polaroid: '/album/01.webp', // ảnh polaroid nghiêng cạnh khung vòm (máy tính)
@@ -48,27 +48,29 @@ export const INVITE = {
     thanks: '/album/09.webp', // nền lời cảm ơn cuối thiệp
   },
   cover: '/album/03.webp',
-  // Ngày giờ chính để đếm ngược (giờ Việt Nam) – ⚠️ CẦN BỔ SUNG
-  at: '2026-12-20T17:30:00+07:00',
+  // Ngày giờ chính để đếm ngược khi link không ghi bên nào (giờ Việt Nam): tiệc nhà trai.
+  // Link của khách nhà gái tự đếm ngược tới tiệc nhà gái.
+  at: '2026-12-20T11:00:00+07:00',
   quote: 'Yêu là cùng nhau nhìn về một hướng – và từ hôm nay, chúng mình cùng đi chung một con đường.',
   // Câu thơ ở đoạn ảnh xen giữa
   verse: 'Hôn nhân là chuyện cả đời,\nYêu người vừa ý, cưới người mình thương…',
-  groomFull: 'Nguyễn Minh Chiến', // ⚠️ CẦN BỔ SUNG: xác nhận họ tên đầy đủ
-  brideFull: 'Nguyễn Thị Xim', // ⚠️ CẦN BỔ SUNG: xác nhận họ tên đầy đủ
+  groomFull: 'Minh Chiến',
+  brideFull: 'Nguyễn Xim',
   families: [
-    // ⚠️ CẦN BỔ SUNG: họ tên bố mẹ, địa chỉ, thứ bậc của con (Trưởng nam / Thứ nam / Út nam…)
-    { side: 'trai', title: 'Nhà trai', father: 'Ông Nguyễn Văn A', mother: 'Bà Trần Thị B', address: 'Xã Yên Thường, Gia Lâm, Hà Nội', child: 'Trưởng nam' },
-    { side: 'gai', title: 'Nhà gái', father: 'Ông Nguyễn Văn C', mother: 'Bà Phạm Thị D', address: 'Phường Hồng Hải, Hạ Long, Quảng Ninh', child: 'Út nữ' },
+    // child: thứ bậc của con (Trưởng nam / Thứ nam / Út nữ…), để trống thì ghi "Chú rể" / "Cô dâu"
+    { side: 'trai', title: 'Nhà trai', father: 'Ông Nguyễn Văn Chính', mother: 'Bà Bùi Thị Thu Hằng', address: 'Thôn Đại Bản, xã Thuận An, TP. Hà Nội', child: '' },
+    { side: 'gai', title: 'Nhà gái', father: 'Ông Nguyễn Thành Chung', mother: 'Bà Đinh Thị Hoa', address: 'Xóm Vinh Quang, TDP Thường Xuyên, P. Đường Hào, Hưng Yên', child: '' },
   ],
   // Các lễ & tiệc của hai bên. side: 'trai' | 'gai' | 'all' (khách nhà nào chỉ thấy lễ nhà đó và các lễ 'all').
   // kind: 'le' (lễ) | 'tiec' (tiệc – có nút xác nhận tham dự & mừng cưới). start/end: giờ Việt Nam YYYY-MM-DDTHH:mm.
   // map: true → có thẻ "Địa điểm tổ chức" kèm bản đồ. mapUrl: link Google Maps chính xác (để trống thì tìm theo địa chỉ).
-  // ⚠️ CẦN BỔ SUNG: ngày giờ, nơi tổ chức, địa chỉ của từng lễ / tiệc
+  // end: giờ kết thúc (không bắt buộc, để trống thì chỉ ghi giờ bắt đầu).
+  // ⚠️ CẦN BỔ SUNG: mapUrl – link Google Maps của tư gia nhà gái và Nhà văn hóa thôn Đại Bản để chỉ đường chính xác
   events: [
-    { side: 'gai', kind: 'tiec', icon: '🥂', name: 'Tiệc cưới nhà gái', start: '2026-12-19T17:00', end: '2026-12-19T21:00', place: 'Tư gia nhà gái', address: 'Phường Hồng Hải, Hạ Long, Quảng Ninh', map: true, mapUrl: '' },
-    { side: 'gai', kind: 'le', icon: '🏮', name: 'Lễ Vu Quy', start: '2026-12-20T08:00', end: '2026-12-20T10:00', place: 'Tư gia nhà gái', address: 'Phường Hồng Hải, Hạ Long, Quảng Ninh' },
-    { side: 'trai', kind: 'le', icon: '💒', name: 'Lễ Thành Hôn', start: '2026-12-20T11:00', end: '2026-12-20T13:00', place: 'Tư gia nhà trai', address: 'Xã Yên Thường, Gia Lâm, Hà Nội' },
-    { side: 'trai', kind: 'tiec', icon: '🥂', name: 'Tiệc cưới nhà trai', start: '2026-12-20T17:30', end: '2026-12-20T21:00', place: WEDDING.venue, address: 'Ocean Park, Gia Lâm, Hà Nội', map: true, mapUrl: '' },
+    { side: 'gai', kind: 'tiec', icon: '🥂', name: 'Tiệc cưới nhà gái', start: '2026-12-19T18:00', place: 'Tư gia nhà gái', address: 'Xóm Vinh Quang, TDP Thường Xuyên, P. Đường Hào, Hưng Yên', map: true, mapUrl: '' },
+    { side: 'gai', kind: 'le', icon: '🏮', name: 'Lễ Vu Quy', start: '2026-12-20T08:00', place: 'Tư gia nhà gái', address: 'Xóm Vinh Quang, TDP Thường Xuyên, P. Đường Hào, Hưng Yên' },
+    { side: 'trai', kind: 'le', icon: '💒', name: 'Lễ Thành Hôn', start: '2026-12-20T10:00', place: 'Tư gia nhà trai', address: 'Thôn Đại Bản, xã Thuận An, TP. Hà Nội' },
+    { side: 'trai', kind: 'tiec', icon: '🥂', name: 'Tiệc cưới nhà trai', start: '2026-12-20T11:00', place: WEDDING.venue, address: 'Thôn Đại Bản, xã Thuận An, TP. Hà Nội', map: true, mapUrl: '' },
   ],
   // Mừng cưới: mỗi bên một tài khoản. bankId = mã BIN ngân hàng cho mã VietQR (TPBank 970423, Vietcombank 970436,
   // Techcombank 970407, MB 970422, BIDV 970418, VietinBank 970415, Agribank 970405, ACB 970416, VPBank 970432…)
@@ -98,9 +100,9 @@ export const CUSTOM_QUIZ = [
 
 export const QUIZ = [
   { q: `Đám cưới của ${WEDDING.groom} & ${WEDDING.bride} diễn ra vào ngày nào?`, a: [WEDDING.date, '14.02.2027', '08.03.2026', '01.01.2027'], c: 0 },
-  { q: 'Tiệc cưới được tổ chức ở đâu?', a: ['Nhà văn hoá phường', WEDDING.venue, 'Bãi biển Mỹ Khê', 'Nhà hàng Hoa Sen'], c: 1 },
+  { q: 'Tiệc cưới được tổ chức ở đâu?', a: ['Vườn tiệc Ocean Garden', WEDDING.venue, 'Bãi biển Mỹ Khê', 'Nhà hàng Hoa Sen'], c: 1 },
   { q: 'Hashtag chính thức của đám cưới là gì?', a: ['#HappyWedding', '#ChungDoi2026', WEDDING.hashtag, '#TramNamHanhPhuc'], c: 2 },
-  { q: 'Tiệc cưới bắt đầu lúc mấy giờ?', a: ['11:00', '18:30', '16:00', WEDDING.time], c: 3 },
+  { q: 'Tiệc cưới bắt đầu lúc mấy giờ?', a: ['10:30', '18:30', '16:00', WEDDING.time], c: 3 },
   { q: 'Nhẫn cưới thường được đeo ở ngón nào?', a: ['Ngón trỏ', 'Ngón giữa', 'Ngón áp út', 'Ngón út'], c: 2 },
   { q: 'Kỷ niệm 25 năm ngày cưới được gọi là gì?', a: ['Đám cưới bạc', 'Đám cưới vàng', 'Đám cưới ngọc trai', 'Đám cưới giấy'], c: 0 },
   { q: 'Kỷ niệm 50 năm ngày cưới được gọi là gì?', a: ['Đám cưới kim cương', 'Đám cưới vàng', 'Đám cưới bạc', 'Đám cưới đồng'], c: 1 },
