@@ -18,7 +18,7 @@ Thiệp cưới online một cột kiểu điện thoại (React + Vite), dùng 
 
 ## Trang quản trị: `/?admin`
 
-Đăng nhập bằng tài khoản quản trị (tên đăng nhập `chixi`). Mật khẩu không nằm trong code: tài khoản là tài khoản Email/Mật khẩu `chixi@wedding.admin` của Firebase Authentication; **lần đăng nhập đầu tiên tự tạo tài khoản với mật khẩu vừa nhập**. Đổi mật khẩu / xoá tài khoản ở Firebase Console → Authentication → Users.
+Đăng nhập bằng tài khoản quản trị (tên đăng nhập `chixi`). Mật khẩu không nằm trong code: tài khoản là tài khoản Email/Mật khẩu `chixi@wedding.admin` của Firebase Authentication; tài khoản tạo tay ở Firebase Console → Authentication → Users → **Add user** (trang quản trị không tự tạo tài khoản). Đổi mật khẩu / xoá tài khoản ở Firebase Console → Authentication → Users.
 
 - **💌 Xác nhận**: tổng số người sẽ đến, theo nhà trai / nhà gái / cả hai bên, số không đến; danh sách từng khách kèm lời chúc, lọc, tìm kiếm, xuất Excel, xoá.
 - **📝 Nội dung**: tên cô dâu chú rể, thứ bậc, ngày cưới chính, bố mẹ & địa chỉ hai nhà, các lễ / tiệc (thêm, xoá, sắp xếp; giờ, nơi, địa chỉ, link Google Maps), mọi câu chữ trên thiệp, câu thơ album, tài khoản mừng cưới (chọn ngân hàng → mã QR tự đúng), nhạc nền YouTube, ẩn / hiện từng phần.
@@ -61,7 +61,9 @@ Vercel tự build khi push lên `main`. Ảnh xem trước cần đường dẫn
 
 1. **Bật đăng nhập**: Firebase Console → Authentication → Get started → Sign-in method → **Email/Password** → Enable → Save.
 2. **Dán Rules**: Realtime Database → Rules → dán nội dung `database.rules.json` → Publish.
-3. Mở `/?admin`, đăng nhập `chixi` + mật khẩu → tài khoản được tạo ở lần đầu.
+3. **Tạo tài khoản**: Authentication → Users → Add user → email `chixi@wedding.admin` + mật khẩu → Add user.
+   Sau đó vào Authentication → Settings → User actions → **bỏ chọn "Enable create (sign-up)"** → Save, để không ai tự tạo thêm tài khoản được.
+4. Mở `/?admin`, đăng nhập `chixi` + mật khẩu.
 
 Dữ liệu dưới nhánh `wedding/`:
 

@@ -1,7 +1,8 @@
 // Kết nối dữ liệu cho trang quản trị: đăng nhập (Firebase Authentication) + đọc/ghi Realtime Database.
 // Tài khoản quản trị là tài khoản Email/Mật khẩu "<tên đăng nhập>@wedding.admin" trong Firebase Authentication;
 // quyền ghi được khoá theo đúng email này trong database.rules.json. Mật khẩu không nằm trong code.
-// Lần đăng nhập đầu tiên (khi tài khoản chưa có) sẽ tự tạo tài khoản với mật khẩu vừa nhập.
+// Tài khoản tạo tay ở Firebase Console → Authentication → Users → Add user (trang này không tự tạo tài khoản,
+// để người ngoài không chiếm được quyền quản trị; nên tắt luôn "Enable create (sign-up)" trong Authentication → Settings).
 // Chạy thử trên máy không cần Firebase: npm run dev rồi mở /?admin&mock (tài khoản chixi / demo).
 
 export const ADMIN_USER = 'chixi';

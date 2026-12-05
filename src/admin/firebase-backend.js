@@ -1,6 +1,6 @@
 // Firebase thật: Authentication (Email/Mật khẩu) + Realtime Database
 import { initializeApp, getApps } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { getDatabase, ref, onValue, get, set, update, remove } from 'firebase/database';
 import { firebaseConfig } from '../fbconfig.js';
 import { ADMIN_USER, emailOf } from './db.js';
@@ -14,14 +14,7 @@ export default {
   onAuth: (cb) => onAuthStateChanged(auth, (u) => cb(u ? { email: u.email } : null)),
   async login(user, pass) {
     if (String(user).trim().toLowerCase() !== ADMIN_USER) throw Object.assign(new Error('bad-user'), { code: 'auth/bad-user' });
-    const email = emailOf(user);
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (err) {
-      if (!/invalid-credential|invalid-login|user-not-found/.test(err.code || '')) throw err;
-      // Lần đầu: chưa có tài khoản → tạo luôn với mật khẩu vừa nhập (đã có thì báo sai mật khẩu)
-      await createUserWithEmailAndPassword(auth, email, pass);
-    }
+    await signInWithEmailAndPassword(auth, emailOf(user), pass);
   },
   logout: () => signOut(auth),
   watch: (p, cb, onErr) => onValue(R(p), (s) => cb(s.val()), (e) => onErr?.(e)),

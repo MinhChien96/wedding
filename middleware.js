@@ -5,7 +5,24 @@
 // Có lỗi gì (mạng, không tìm thấy khách…) thì để nguyên trang gốc.
 import { ROOT, rest } from './src/fbconfig.js';
 import { bothParties, guestFull, inviteVerb, isElder, isGuestId, partyOf, publicRecord } from './src/guests.js';
-import { SITE_PATH, mergeSite, coupleOf, dateOf } from './src/site.js';
+import { WEDDING } from './src/config.js';
+// Không import src/site.js: file đó kéo theo album.json và import.meta.env (chỉ có khi build bằng Vite)
+// làm middleware trên Vercel lỗi 500 toàn trang. Ở đây chỉ cần tên cặp đôi, ngày cưới và lễ tiệc.
+
+const SITE_PATH = `${ROOT}/site`;
+const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : v && typeof v === 'object' ? Object.values(v) : null);
+// Bản đã sửa ở trang quản trị (wedding/site) gộp lên bản mặc định trong src/config.js
+export function siteOf(saved) {
+  const s = saved && typeof saved === 'object' ? saved : {};
+  return {
+    couple: { groom: WEDDING.groom, bride: WEDDING.bride, ...(s.couple || {}) },
+    at: typeof s.at === 'string' ? s.at : WEDDING.at,
+    events: list(s.events) || WEDDING.events,
+  };
+}
+const pad = (n) => String(n).padStart(2, '0');
+const coupleOf = (site) => `${site.couple.groom} & ${site.couple.bride}`;
+const dateOf = (site) => { const [Y, M, D] = String(site.at).slice(0, 10).split('-'); return `${D}.${M}.${Y}`; };
 
 export const config = { matcher: '/' };
 
@@ -35,11 +52,10 @@ export async function guestFromUrl(url, fetchImpl = fetch) {
 export function partyText(site, side) {
   const p = partyOf(site.events, side);
   if (!p) return '';
-  const pad = (n) => String(n).padStart(2, '0');
   return `${p.time} ${p.dow} ${pad(p.D)}.${pad(p.M)}.${p.Y}${p.place ? ` tại ${p.place}` : ''}`;
 }
 
-export function personalize(html, g, pageUrl = '', site = mergeSite(null)) {
+export function personalize(html, g, pageUrl = '', site = siteOf(null)) {
   const couple = coupleOf(site);
   const verb = inviteVerb(g);
   const name = guestFull(g);
@@ -65,7 +81,7 @@ export default async function middleware(request) {
   try {
     const page = await fetch(new URL('/index.html', url));
     if (!page.ok) return undefined;
-    return new Response(personalize(await page.text(), g, url.href, mergeSite(saved)), {
+    return new Response(personalize(await page.text(), g, url.href, siteOf(saved)), {
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-cache' },
     });
   } catch {
