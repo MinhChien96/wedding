@@ -335,12 +335,12 @@ export async function renderAdmin(card) {
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) x.fillRect(40 + (c + 4) * cell, 110 + (r + 4) * cell, cell, cell);
     x.textAlign = 'center';
     x.fillStyle = '#b64a72';
-    x.font = '600 30px "Cormorant Garamond", serif';
+    x.font = '600 28px "Playfair Display", serif';
     x.fillText(`${greeting(g)} ${guestFull(g)}`, cv.width / 2, 60, cv.width - 40);
     x.font = '500 18px "Be Vietnam Pro", sans-serif';
     x.fillStyle = '#9a7f8d';
     x.fillText('Quét mã để mở thiệp mời', cv.width / 2, 92);
-    x.font = '52px "Great Vibes", cursive';
+    x.font = '52px "Alex Brush", "Great Vibes", cursive';
     x.fillStyle = '#d4658b';
     x.fillText(couple, cv.width / 2, size + 175);
     x.font = '500 18px "Be Vietnam Pro", sans-serif';

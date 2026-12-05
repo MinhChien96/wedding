@@ -3,7 +3,7 @@
 // Bỏ qua thiệp vào thẳng tiệc 3D: ?3d
 import './style.css';
 import './card.css';
-import { WEDDING, INVITE, STORY } from './config.js';
+import { WEDDING, INVITE } from './config.js';
 import { PHOTOS, ALBUM_DEMO, coverSrc } from './album.js';
 import { Music } from './audio.js';
 import { YTAudio } from './ytaudio.js';
@@ -99,7 +99,7 @@ const families = order.map((i) => INVITE.families[i]).filter(Boolean);
 // "Ông Nguyễn Văn Chính" → chữ "Ông" nhỏ phía trên, họ tên giữ trên một dòng
 const parentLine = (v) => {
   const m = String(v || '').match(/^(Ông|Bà|Cụ)\s+(.+)$/);
-  return m ? `<p><i>${m[1]}</i> <span>${esc(m[2])}</span></p>` : `<p>${esc(v)}</p>`;
+  return m ? `<p><i>${m[1]}</i>${esc(m[2])}</p>` : `<p>${esc(v)}</p>`;
 };
 const people = [
   { name: INVITE.groomFull || WEDDING.groom, short: WEDDING.groom, role: 'Chú rể', child: INVITE.families[0]?.child },
@@ -107,15 +107,24 @@ const people = [
 ];
 const names = order.map((i) => people[i]);
 const events = INVITE.events.filter((e) => !guest.side || e.side === 'all' || e.side === guest.side);
-// Ngày chính của khách: tiệc cưới bên mời họ (khách chung hai họ → ngày giờ chính trong cấu hình)
-const mainEv = (guest.side && events.find((e) => e.kind === 'tiec' && e.side === guest.side)) || null;
-const main = parts((mainEv?.start || INVITE.at).slice(0, 16));
-const mainAt = mainEv ? vnDate(mainEv.start) : new Date(INVITE.at);
-const mainPlace = mainEv?.place || WEDDING.venue;
-const mainAddress = mainEv?.address || events.find((e) => e.map)?.address || '';
-// Máy tính bảng xếp vé 2 cột: số vé lẻ thì vé cuối chiếm cả hàng
-const soloEvent = events.length % 2 ? events[events.length - 1] : null;
-const venues = events.filter((e) => e.map);
+// Tiệc chính của khách: tiệc bên mời họ; link chung → tiệc trùng giờ INVITE.at (không có thì tiệc nhà trai)
+const tiecs = events.filter((e) => e.kind === 'tiec');
+const mainEv = (guest.side && tiecs.find((e) => e.side === guest.side))
+  || tiecs.find((e) => vnDate(e.start).getTime() === new Date(INVITE.at).getTime())
+  || tiecs.find((e) => e.side === 'trai') || tiecs[0] || events[0]
+  || { name: 'Tiệc cưới', side: 'all', kind: 'tiec', start: INVITE.at.slice(0, 16), place: WEDDING.venue, address: '' };
+const main = parts(mainEv.start.slice(0, 16));
+const mainAt = vnDate(mainEv.start.slice(0, 16));
+const mainPlace = mainEv.place || WEDDING.venue;
+const mainAddress = mainEv.address || '';
+// Địa điểm: gộp các lễ / tiệc tổ chức cùng một nơi
+const places = [];
+for (const e of events) {
+  const key = `${e.place}|${e.address}`;
+  const p = places.find((x) => x.key === key);
+  if (p) p.evs.push(e.name);
+  else places.push({ ...e, key, evs: [e.name] });
+}
 const PH = INVITE.photos || {};
 const gifts = (INVITE.gifts || [{ side: 'trai', who: 'Chú rể', ...WEDDING.gift }]).filter((g) => g.account)
   .sort((a, b) => (b.side === guest.side) - (a.side === guest.side));
@@ -141,10 +150,9 @@ function calendarHtml() {
     <div class="cd-cal-grid">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => `<em>${d}</em>`).join('')}${cells.join('')}</div>` };
 }
 
-// Hiệu ứng: phần tử có data-a="up|left|right|zoom|blur|flip|write|stamp|h" hiện ra khi cuộn tới, --d là độ trễ
+// Hiệu ứng: phần tử có data-a="up|left|right|zoom|write|stamp|curtain" hiện ra khi cuộn tới, --d là độ trễ
 const dl = (s) => `style="--d:${+s.toFixed(2)}s"`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const desktop = matchMedia('(min-width: 1024px)');
 let animIO = null;
 // Chữ "viết tay" bị clip-path che hết nên IntersectionObserver coi là không thấy → theo dõi phần tử cha thay cho nó
 const animTargets = new Map();
@@ -157,73 +165,55 @@ const animate = (root) => root.querySelectorAll('[data-a]:not(.in)').forEach((el
 
 function renderCard() {
   const withEnvelope = !(params.has('3d') || location.hash === '#3d');
-  let secNo = 0;
-  // Nhãn nhỏ đánh số phía trên tiêu đề từng phần: "01 · Đếm ngược"
-  const eyebrow = (label) => `<p class="cd-eyebrow" data-a="up"><b>${pad(++secNo)}</b>${esc(label)}</p>`;
-  const dateDots = `${pad(main.D)} · ${pad(main.M)} · ${main.Y}`;
+  const dateDots = `${pad(main.D)} . ${pad(main.M)} . ${main.Y}`;
   const cal = calendarHtml();
-  const ribbon = [`${names[0].short} & ${names[1].short}`, 'Save the date', dateDots, "We're getting married", WEDDING.hashtag].filter(Boolean)
-    .map((t) => `<span>${esc(t)}</span><i>✦</i>`).join('');
+  const head = (t, sub = '') => `<header class="cd-head" data-a="up"><h2>${esc(t)}</h2>${sub ? `<p>${sub}</p>` : ''}</header>`;
+  const hasSide = (n) => /nhà (trai|gái)/i.test(n);
+  const guestName = guest.to ? esc(guest.full) : 'Quý khách';
+  const k = (n) => `style="--k:${n}"`;
+  card.style.setProperty('--bg', `url("${coverSrc()}")`);
   card.innerHTML = `
-  <div class="cd-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="cd-frame">
   <main class="cd" id="cdScroll">
     <section class="cd-cover" id="cdTop">
-      <div class="cd-cover-inner" id="cdCoverText">
-        <div class="cd-mono" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" /></svg><span>${esc([...names[0].short][0] || '')}<i>&</i>${esc([...names[1].short][0] || '')}</span></div>
-        <p class="cd-kicker">Save the date</p>
-        <div class="cd-arch-wrap" id="cdArch">
-          <div class="cd-arch" id="cdMedia"><img class="cd-slide on" src="${esc(coverSrc())}" alt="Ảnh cưới ${esc(couple)}" /></div>
-          ${PH.polaroid || PHOTOS[1] ? `<figure class="cd-polaroid" aria-hidden="true"><img src="${esc(PH.polaroid || PHOTOS[1].thumb)}" alt="" /><figcaption class="script">forever</figcaption></figure>` : ''}
-          <svg class="cd-badge" viewBox="0 0 120 120" aria-hidden="true">
-            <defs><path id="cdCirc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
-            <circle cx="60" cy="60" r="58" />
-            <text><textPath href="#cdCirc" textLength="272">SAVE THE DATE ✦ ${esc(dateDots.replace(/ /g, ''))} ✦</textPath></text>
-            <text class="cd-badge-heart" x="60" y="68" text-anchor="middle">♥</text>
-          </svg>
-        </div>
-        <h1 class="script"><span class="nm">${esc(names[0].short)}</span> <span class="amp">&</span> <span class="nm">${esc(names[1].short)}</span></h1>
-        <p class="cd-date"><span>${weekday(main)}</span>${dateDots}</p>
-        ${guest.to ? `<p class="cd-to">${greet} <b>${esc(guest.full)}</b></p>` : ''}
-        <div class="cd-cta">
-          <button class="cd-btn primary magnet cd-open" id="cdOpen">💌 Xem thiệp mời</button>
-          <button class="cd-btn magnet cd-open-3d" id="cdEnterTop">🎉 Vào tiệc 3D</button>
-        </div>
-      </div>
-      <button class="cd-scroll-hint" id="cdHint" aria-label="Cuộn xuống"><i></i></button>
+      <p class="cv-k" ${k(0)}>Wedding Invitation</p>
+      <h1 class="cv-names script" ${k(1)}>${esc(names[0].short)}<i>&</i>${esc(names[1].short)}</h1>
+      <div class="cv-photo" id="cdMedia" ${k(2)}><img class="cd-slide on" src="${esc(coverSrc())}" alt="Ảnh cưới ${esc(couple)}" /></div>
+      <p class="cv-date" ${k(3)}>${dateDots}</p>
+      <p class="cv-day" ${k(4)}>${weekday(main)} · ${esc(main.t)}</p>
+      ${guest.to ? `<p class="cv-to" ${k(5)}>${greet} <b>${esc(guest.full)}</b></p>` : ''}
+      <button class="cd-scroll-hint" id="cdHint" aria-label="Xem thiệp" ${k(6)}><i></i></button>
     </section>
 
-    <div class="cd-ribbon" aria-hidden="true"><div class="cd-ribbon-track">${ribbon}${ribbon}</div></div>
-
-    <section class="cd-sec cd-card cd-paper" id="cdInvite">
+    <section class="cd-sec cd-invite" id="cdInvite">
       <div class="cd-hy" data-a="stamp">囍</div>
-      <p class="cd-quote" data-a="blur" ${dl(0.3)}>“${esc(INVITE.quote)}”</p>
       <div class="cd-families">
-        ${families.map((f, i) => `<div class="cd-fam" data-a="${i ? 'right' : 'left'}" ${dl(0.15 + i * 0.15)}><h4>${esc(f.title)}</h4>${parentLine(f.father)}${parentLine(f.mother)}<small>${esc(f.address)}</small></div>`).join('')}
+        ${families.map((f, i) => `<div class="cd-fam" data-a="up" ${dl(0.1 + i * 0.12)}><h4>${esc(f.title)}</h4>${parentLine(f.father)}${parentLine(f.mother)}<small>${esc(f.address)}</small></div>`).join('')}
       </div>
-      <p class="cd-small" data-a="up">Trân trọng báo tin lễ thành hôn của con chúng tôi</p>
-      <div class="cd-names">
-        <div><span class="script" data-a="write" ${dl(0.1)}>${esc(names[0].name)}</span><small data-a="up" ${dl(0.5)}>${esc(names[0].child || names[0].role)}</small></div>
-        <span class="cd-amp script" data-a="zoom" ${dl(0.6)}>&</span>
-        <div><span class="script" data-a="write" ${dl(0.8)}>${esc(names[1].name)}</span><small data-a="up" ${dl(1.2)}>${esc(names[1].child || names[1].role)}</small></div>
+      <p class="cd-lead" data-a="up">Trân trọng báo tin lễ thành hôn của con chúng tôi</p>
+      <div class="cd-couple">
+        <div><p class="script" data-a="write">${esc(names[0].name)}</p><small data-a="up" ${dl(0.4)}>${esc(names[0].child || names[0].role)}</small></div>
+        <span class="amp script" data-a="zoom" ${dl(0.5)}>&</span>
+        <div><p class="script" data-a="write" ${dl(0.6)}>${esc(names[1].name)}</p><small data-a="up" ${dl(1)}>${esc(names[1].child || names[1].role)}</small></div>
       </div>
-      <div class="cd-invitee">
-        <p data-a="up">Trân trọng kính mời</p>
-        <p class="script cd-guest" data-a="write" ${dl(0.25)}>${esc(guest.to || 'Quý khách')}</p>
-        ${guest.with ? `<p class="cd-with" data-a="up" ${dl(0.45)}>cùng ${esc(guest.with)}</p>` : ''}
-        <p data-a="up" ${dl(0.5)}>tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi</p>
+      <div class="cd-orn" aria-hidden="true">♥</div>
+      <p class="cd-label" data-a="up">Trân trọng kính mời</p>
+      <p class="cd-guest script" data-a="write">${guestName}</p>
+      <p class="cd-text" data-a="up">tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi</p>
+      <p class="cd-label" data-a="up">Vào lúc</p>
+      <div data-a="up">${whenBlock(main)}</div>
+      <p class="cd-lunar" data-a="up">(${lunarOf(main)})</p>
+      <p class="cd-place" data-a="up">Tại ${esc(mainPlace)}</p>
+      ${mainAddress ? `<p class="cd-addr" data-a="up">${esc(mainAddress)}</p>` : ''}
+      <div class="cd-actions" data-a="up">
+        <a class="cd-btn" target="_blank" rel="noopener" href="${esc(dirUrl(mainEv))}">🧭 Chỉ đường</a>
+        <button class="cd-btn primary" data-rsvp="${esc(mainEv.side)}">Xác nhận tham dự</button>
       </div>
-      <div class="cd-when">
-        <span data-a="left" ${dl(0.2)}>${weekday(main)}</span>
-        <b data-a="zoom">${pad(main.D)}</b>
-        <span data-a="right" ${dl(0.2)}>Tháng ${main.M}<br />${main.Y}</span>
-      </div>
-      <p class="cd-time" data-a="up">Vào lúc <b>${esc(main.t.replace(':', ' giờ '))}</b> · ${esc(mainPlace)}</p>
-      <p class="cd-lunar" data-a="up" ${dl(0.15)}>(${lunarOf(main)})</p>
-      <p class="cd-small" data-a="up" ${dl(0.25)}>Sự hiện diện của ${guest.to ? esc(guest.full) : 'quý khách'} là niềm vinh hạnh cho gia đình chúng tôi!</p>
-      ${guest.msg ? `<div class="cd-pnote" data-a="up" ${dl(0.2)}>
+      <p class="cd-honor" data-a="up">Sự hiện diện của ${guestName} là niềm vinh hạnh cho gia đình chúng tôi!</p>
+      ${guest.msg ? `<div class="cd-pnote" data-a="up">
         <span class="cd-pnote-k">✉️ Lời nhắn riêng cho ${esc(guest.to)}</span>
         <p>${esc(guest.msg)}</p>
-        <b class="script">${esc(couple)}</b>
+        <b>${esc(couple)}</b>
       </div>` : ''}
     </section>
 
@@ -232,175 +222,112 @@ function renderCard() {
       <div class="cd-std-in">
         <p class="cd-std-k script" data-a="write">Save the Date</p>
         <div class="cd-std-row">
-          <div class="cd-std-big" data-a="left"><b>${cal.big}</b><span>${pad(main.M)}</span><span>${String(main.Y).slice(-2)}</span></div>
+          <div class="cd-std-big" data-a="left"><b>${cal.big}</b><span>${pad(main.M)}</span><span>${main.Y}</span></div>
           <div class="cd-cal" data-a="right" ${dl(0.15)}>${cal.html}</div>
         </div>
       </div>
     </section>` : ''}
 
-    <section class="cd-sec" id="cdCount">
-      ${eyebrow('Đếm ngược')}
-      <h2 class="cd-h" data-a="h">Chỉ còn</h2>
-      <div class="cd-count" id="cdCountBox">${['Ngày', 'Giờ', 'Phút', 'Giây'].map((l, i) => `<div data-a="flip" ${dl(0.1 + i * 0.1)}>
-        <svg viewBox="0 0 64 64" aria-hidden="true">${i ? '' : '<defs><linearGradient id="cdRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a5c0" /><stop offset="1" stop-color="#c98bd9" /></linearGradient></defs>'}<circle class="bg" cx="32" cy="32" r="29" /><circle class="fg" cx="32" cy="32" r="29" /></svg>
-        <b>00</b><span>${l}</span></div>`).join('')}</div>
-      <p class="cd-count-date" data-a="up" ${dl(0.5)}>${weekday(main)} · ${dateDots} · ${esc(main.t)}</p>
+    <section class="cd-sec cd-count-sec" id="cdCount">
+      <p class="cd-label" data-a="up">Đếm ngược tới ngày vui</p>
+      <div class="cd-count" id="cdCountBox" data-a="up">${['Ngày', 'Giờ', 'Phút', 'Giây'].map((l) => `<div><b>00</b><span>${l}</span></div>`).join('')}</div>
+      <button class="cd-btn sm" id="cdCal" data-a="up">📅 Lưu ngày cưới vào lịch</button>
     </section>
 
     <section class="cd-sec" id="cdEvents">
-      ${eyebrow('Lịch trình')}
-      <h2 class="cd-h" data-a="h">Ngày chung đôi</h2>
-      <div class="cd-events" style="--n:${events.length <= 3 ? events.length : events.length % 3 ? 2 : 3}">
-      ${events.map((ev, i) => {
+      ${head('Lịch trình ngày cưới')}
+      <div class="cd-evs">
+      ${events.map((ev) => {
         const p = parts(ev.start);
-        const end = ev.end ? parts(ev.end).t : '';
-        const cal = calendarLinks(ev);
-        // Máy tính bảng trở lên: 2 cột, sự kiện có bản đồ và sự kiện lẻ cuối cùng chiếm cả hàng
-        return `<article class="cd-event${ev === soloEvent ? ' has-map' : ''}" data-a="${i % 2 ? 'right' : 'left'}" ${dl(0.1)}>
-          <div class="tk-top">
-            <div class="tk-time"><b>${esc(p.t)}</b>${end ? `<small>đến ${esc(end)}</small>` : ''}</div>
-            <div class="tk-info">
-              <span class="cd-ev-ic">${ev.icon || '💍'}</span>
-              <h3>${esc(ev.name)}</h3>
-              ${ev.side !== 'all' ? `<em class="tk-tag">${esc(SIDES[ev.side] || '')}</em>` : '<em class="tk-tag all">Hai họ</em>'}
-              <p class="tk-day">${weekday(p)}, ${pad(p.D)}.${pad(p.M)}.${p.Y}</p>
-              <p class="tk-lunar">(${lunarOf(p)})</p>
-              <p class="tk-place"><b>${esc(ev.place)}</b><br />${esc(ev.address || '')}</p>
-            </div>
+        return `<article class="cd-ev${ev === mainEv ? ' main' : ''}" data-a="up">
+          <div class="ev-time"><b>${esc(p.t)}</b><small>${weekday(p)}<br />${pad(p.D)}.${pad(p.M)}.${p.Y}</small></div>
+          <div class="ev-info">
+            <h3>${esc(ev.name)}</h3>
+            ${ev.side !== 'all' && !hasSide(ev.name) ? `<span class="ev-tag">${esc(SIDES[ev.side] || '')}</span>` : ''}
+            <p class="cd-lunar">(${lunarOf(p)})</p>
+            <p class="ev-place">📍 <b>${esc(ev.place)}</b>${ev.address ? `<br /><span>${esc(ev.address)}</span>` : ''}</p>
           </div>
-          <div class="tk-bot">
-            <div class="cd-ev-btns">
-              <a class="cd-btn" target="_blank" rel="noopener" href="${esc(dirUrl(ev))}">🧭 Chỉ đường</a>
-              <a class="cd-btn" target="_blank" rel="noopener" href="${cal.google}">📅 Google Lịch</a>
-              <a class="cd-btn" href="${cal.ics}" download="dam-cuoi-${i + 1}.ics">🍎 Lịch iPhone</a>
-            </div>
-            ${ev.kind === 'tiec' ? `<div class="tk-cta">
-              <button class="cd-btn primary" data-rsvp="${ev.side}">✅ Xác nhận tham dự</button>
-              ${gifts.length ? `<button class="cd-btn" data-gift="${ev.side}">🎁 Gửi mừng cưới</button>` : ''}
-            </div>` : ''}
-          </div>
+          ${ev.kind === 'tiec' ? `<div class="ev-cta">
+            <button class="cd-btn primary" data-rsvp="${esc(ev.side)}">Xác nhận tham dự</button>
+            ${gifts.length ? `<button class="cd-btn" data-gift="${esc(ev.side)}">🎁 Mừng cưới</button>` : ''}
+          </div>` : ''}
         </article>`;
       }).join('')}
       </div>
-      ${venues.length ? `<h3 class="cd-subh" data-a="up">Địa điểm tổ chức</h3>
-      <div class="cd-venues">${venues.map((v) => `<div class="cd-venue" data-a="up">
-        <div class="cd-venue-info">
-          <p class="cd-venue-k">📍 ${esc(SIDES[v.side] || 'Hai họ')} · ${esc(v.name)}</p>
-          <h3>${esc(v.place)}</h3>
-          <p>${esc(v.address || '')}</p>
-          <a class="cd-btn primary" target="_blank" rel="noopener" href="${esc(dirUrl(v))}">🧭 Xem chỉ đường</a>
-        </div>
-        <div class="cd-map" data-q="${mapQuery(v)}"></div>
-      </div>`).join('')}</div>` : ''}
-      ${INVITE.dress ? `<p class="cd-dress" data-a="up"><span>👗</span>Trang phục gợi ý: ${esc(INVITE.dress)}</p>` : ''}
     </section>
 
-    ${PH.duo?.length === 2 ? `<section class="cd-duo" aria-label="Ảnh cưới">
-      <figure data-a="left"><img loading="lazy" src="${esc(PH.duo[0])}" alt="Ảnh cưới ${esc(couple)}" /></figure>
-      <p class="cd-verse script" data-a="write">${esc(INVITE.verse || '').replace(/\n/g, '<br />')}</p>
-      <figure data-a="right" ${dl(0.15)}><img loading="lazy" src="${esc(PH.duo[1])}" alt="Ảnh cưới ${esc(couple)}" /></figure>
-    </section>` : ''}
+    <section class="cd-sec" id="cdPlaces">
+      ${head('Địa điểm tổ chức')}
+      <div class="cd-places">${places.map((v) => `<div class="cd-plc" data-a="up">
+        ${v.side !== 'all' ? `<p class="pl-k">${esc(SIDES[v.side] || '')}</p>` : ''}
+        <h3>${esc(v.place)}</h3>
+        ${v.address ? `<p class="cd-addr">${esc(v.address)}</p>` : ''}
+        <p class="pl-ev">${v.evs.map(esc).join(' · ')}</p>
+        <a class="cd-btn" target="_blank" rel="noopener" href="${esc(dirUrl(v))}">🧭 Xem chỉ đường</a>
+      </div>`).join('')}</div>
+    </section>
 
     <section class="cd-sec" id="cdAlbum">
-      ${eyebrow('Album')}
-      <h2 class="cd-h" data-a="h">Khoảnh khắc</h2>
+      ${head('Album hình cưới')}
       ${ALBUM_DEMO ? '<p class="cd-note" data-a="up">Đây là ảnh mẫu – thêm ảnh cưới thật bằng <code>npm run album</code>.</p>' : ''}
       <div class="cd-grid" id="cdGrid"></div>
     </section>
 
-    ${STORY.length ? `<section class="cd-sec" id="cdStory">
-      ${eyebrow('Chuyện tình')}
-      <h2 class="cd-h" data-a="h">Chuyện của chúng mình</h2>
-      <ol class="cd-story" id="cdStoryList">${STORY.map((s, i) => `<li data-a="${i % 2 ? 'right' : 'left'}" ${dl(0.1)}><span class="cd-st-ic">${s.icon || '💗'}</span><small>${esc(s.when)}</small><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></li>`).join('')}</ol>
-    </section>` : ''}
-
-    <section class="cd-sec cd-card" id="cdRsvp">
-      ${eyebrow('RSVP')}
-      <h2 class="cd-h" data-a="h">Xác nhận tham dự</h2>
-      <p class="cd-note" data-a="up">Để chuẩn bị chu đáo, bạn xác nhận giúp chúng mình${INVITE.rsvpBy ? ` trước ngày <b>${esc(INVITE.rsvpBy)}</b>` : ''} nhé!</p>
-      <ul class="cd-facts" data-a="up" ${dl(0.1)}>
-        <li><span>📅</span><b>${weekday(main)}, ${dateDots}</b><small>Bắt đầu lúc ${esc(main.t)} · ${lunarOf(main).replace('Tức ', '')}</small></li>
-        <li><span>📍</span><b>${esc(mainPlace)}</b><small>${esc(mainAddress)}</small></li>
-        ${INVITE.dress ? `<li><span>👗</span><b>Trang phục</b><small>${esc(INVITE.dress)}</small></li>` : ''}
-      </ul>
-      <div id="rsvpBox" data-a="up" ${dl(0.15)}></div>
-    </section>
-
-    <section class="cd-sec" id="cdWish">
-      ${eyebrow('Sổ lưu bút')}
-      <h2 class="cd-h" data-a="h">Gửi lời chúc</h2>
-      <form class="cd-form cd-glass" id="wishForm" data-a="up">
-        <input id="wName" maxlength="20" required placeholder="Tên của bạn" autocomplete="nickname" />
-        <textarea id="wText" maxlength="300" rows="3" required placeholder="Chúc hai bạn trăm năm hạnh phúc..."></textarea>
-        <button class="cd-btn primary wide magnet">💌 Gửi lời chúc</button>
-      </form>
-      <div class="cd-wishes" id="wishList"><p class="cd-note">Đang tải lời chúc...</p></div>
+    <section class="cd-sec" id="cdRsvp">
+      ${head('Xác nhận tham dự')}
+      <p class="cd-note" data-a="up">Để gia đình chuẩn bị chu đáo, bạn vui lòng xác nhận${INVITE.rsvpBy ? ` trước ngày <b>${esc(INVITE.rsvpBy)}</b>` : ''} nhé!</p>
+      <div class="cd-box" id="rsvpBox" data-a="up"></div>
     </section>
 
     ${gifts.length ? `<section class="cd-sec" id="cdGift">
-      ${eyebrow('Mừng cưới')}
-      <h2 class="cd-h" data-a="h">Hộp mừng cưới</h2>
-      <p class="cd-note" data-a="up">Sự có mặt của bạn là món quà lớn nhất. Nếu ở xa không đến được, bạn có thể gửi quà mừng qua đây.</p>
-      <div data-a="zoom" ${dl(0.15)}><button class="cd-btn wide cd-gift-btn" id="giftToggle"><span>🎁</span> Mở hộp mừng cưới</button></div>
+      ${head('Hộp mừng cưới')}
+      <p class="cd-note" data-a="up">Sự hiện diện của bạn là món quà lớn nhất. Nếu ở xa không đến được, bạn có thể gửi lời chúc phúc qua đây.</p>
+      <div data-a="up"><button class="cd-btn primary cd-gift-btn" id="giftToggle"><span>🎁</span> Mở hộp mừng cưới</button></div>
       <div class="cd-gift hidden" id="giftBox">
         ${gifts.map((g) => `<div class="cd-gcard" data-side="${esc(g.side)}">
-          <p class="cd-gwho">${g.side === 'gai' ? '👰' : '🤵'} Mừng cưới ${esc(String(g.who || '').toLowerCase())}</p>
+          <p class="cd-gwho">Mừng cưới ${esc(String(g.who || '').toLowerCase())}</p>
           <div class="cd-bank">
             <div class="bk-top"><b>${esc(g.bank)}</b><i class="bk-chip"></i></div>
             <div class="bk-num">${esc(String(g.account).replace(/(\d{4})(?=\d)/g, '$1 '))}</div>
-            <div class="bk-foot"><span>${esc(g.owner)}</span><span>💍 ${esc(WEDDING.date)}</span></div>
+            <div class="bk-foot"><span>${esc(g.owner)}</span><span>${esc(WEDDING.date)}</span></div>
           </div>
           ${g.bankId ? `<img loading="lazy" alt="Mã QR chuyển khoản cho ${esc(g.who)}" src="${esc(qrUrl(g))}" />` : ''}
-          <button class="cd-btn primary" data-copy="${esc(g.account)}">📋 Copy số tài khoản</button>
+          <button class="cd-btn primary" data-copy="${esc(g.account)}">📋 Sao chép số tài khoản</button>
         </div>`).join('')}
       </div>
     </section>` : ''}
 
-    <section class="cd-sec" id="cdParty">
-      <div class="cd-party">
-        <div data-a="zoom"><div class="cd-party-ic">🏰</div></div>
-        <h2 class="cd-h" data-a="h">Tiệc cưới 3D online</h2>
-        <p data-a="up" ${dl(0.1)}>Không đến được, hoặc muốn “quẩy” trước? Tạo nhân vật của riêng bạn, đi dạo khuôn viên tiệc, chụp ảnh với cô dâu chú rể, nhảy, chat và voice với mọi người – ngay trên trình duyệt.</p>
-        <div data-a="up" ${dl(0.2)}><button class="cd-btn wide big magnet cd-party-btn" id="cdEnter">🎉 Vào tiệc cưới 3D</button></div>
-        <small data-a="up" ${dl(0.3)}>Nên dùng Wi‑Fi · chạy tốt trên điện thoại và máy tính</small>
-      </div>
+    <section class="cd-sec" id="cdWish">
+      ${head('Sổ lưu bút')}
+      <form class="cd-form cd-box" id="wishForm" data-a="up">
+        <input id="wName" maxlength="20" required placeholder="Tên của bạn" autocomplete="nickname" />
+        <textarea id="wText" maxlength="300" rows="3" required placeholder="Gửi lời chúc tới cô dâu chú rể..."></textarea>
+        <button class="cd-btn primary wide">💌 Gửi lời chúc</button>
+      </form>
+      <div class="cd-wishes" id="wishList"><p class="cd-note">Đang tải lời chúc...</p></div>
     </section>
+
+    ${INVITE.party3d ? `<section class="cd-sec" id="cdParty">
+      <div class="cd-party" data-a="up">
+        <h3>🎉 Tiệc cưới 3D online</h3>
+        <p>Tạo nhân vật, dạo quanh khuôn viên tiệc, chụp ảnh và trò chuyện cùng mọi người ngay trên trình duyệt.</p>
+        <button class="cd-btn" id="cdEnter">Vào tiệc 3D</button>
+      </div>
+    </section>` : ''}
 
     <footer class="cd-foot">
       ${PH.thanks ? `<div class="cd-foot-photo" data-a="zoom"><img loading="lazy" src="${esc(PH.thanks)}" alt="Ảnh cưới ${esc(couple)}" /></div>` : ''}
       <p class="cd-foot-k" data-a="up">Rất hân hạnh được đón tiếp!</p>
-      <p class="script" data-a="write">Thank you!</p>
-      <p data-a="up" ${dl(0.3)}>${esc(couple)} · ${esc(WEDDING.date)}</p>
-      <p class="cd-tag" data-a="up" ${dl(0.4)}>${esc(WEDDING.hashtag || '')}</p>
-      <button class="cd-btn" id="cdShare" data-a="zoom" ${dl(0.5)}>📤 Gửi thiệp cho bạn bè</button>
+      <p class="script" data-a="write">Thank you</p>
+      <p data-a="up">${esc(names[0].name)} & ${esc(names[1].name)} · ${esc(WEDDING.date)}</p>
+      <button class="cd-btn" id="cdShare" data-a="up">📤 Gửi thiệp cho bạn bè</button>
     </footer>
   </main>
-  <header class="cd-nav" id="cdNav">
-    <button class="cd-nav-logo" data-go="cdTop" aria-label="Lên đầu trang"><span class="script">${esc([...names[0].short][0] || '')}<i>&</i>${esc([...names[1].short][0] || '')}</span></button>
-    <nav>
-      <button data-go="cdInvite">Thiệp mời</button>
-      <button data-go="cdEvents">Lịch trình</button>
-      <button data-go="cdAlbum">Album</button>
-      ${STORY.length ? '<button data-go="cdStory">Chuyện tình</button>' : ''}
-      <button data-go="cdWish">Lời chúc</button>
-      <button data-go="cdParty">Tiệc 3D</button>
-    </nav>
-    <button class="cd-btn primary cd-nav-cta" data-go="cdRsvp">Xác nhận tham dự</button>
-  </header>
-  <div class="cd-petals" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
-  <div class="cd-progress" id="cdProg"></div>
-  <nav class="cd-dock hidden" id="cdDock">
-    <i class="cd-dock-ind" id="cdDockInd"></i>
-    <button data-go="cdInvite">💌<span>Thiệp</span></button>
-    <button data-go="cdEvents">📅<span>Lịch</span></button>
-    <button data-go="cdAlbum">🖼️<span>Ảnh</span></button>
-    <button data-go="cdRsvp">✅<span>Xác nhận</span></button>
-    <button data-go="cdParty" class="hot">🎉<span>Tiệc 3D</span></button>
-  </nav>
-  <button class="cd-music" id="cdMusic" aria-label="Bật/tắt nhạc"><span class="ic">🎵</span><span class="cd-eq"><i></i><i></i><i></i><i></i></span></button>
-  ${WEDDING.music?.title ? `<div class="cd-np" id="cdNp">🎵 Đang phát: <b>${esc(WEDDING.music.title)}</b></div>` : ''}
+  <button class="cd-fab cd-music" id="cdMusic" aria-label="Bật/tắt nhạc"><span class="ic">🎵</span><span class="cd-eq"><i></i><i></i><i></i><i></i></span></button>
+  <button class="cd-fab cd-up" id="cdUp" aria-label="Lên đầu trang">↑</button>
+  ${WEDDING.music?.title ? `<div class="cd-np" id="cdNp">🎵 <b>${esc(WEDDING.music.title)}</b></div>` : ''}
   ${withEnvelope ? `<div class="cd-env" id="cdEnv">
-    <div class="env-hearts" aria-hidden="true">${'<i>❤</i>'.repeat(10)}</div>
+    <div class="env-hearts" aria-hidden="true">${'<i>❤</i>'.repeat(8)}</div>
     <div class="env-head">
       <p class="env-kicker">Wedding Invitation</p>
       ${guest.to ? `<p class="env-to">${greet}</p><p class="script env-name">${esc(guest.to)}</p>${guest.with ? `<p class="env-with">&amp; ${esc(guest.with)}</p>` : ''}` : '<p class="script env-name">Thiệp mời</p>'}
@@ -413,22 +340,29 @@ function renderCard() {
       <span class="env-seal">囍</span>
     </div>
     <p class="env-hint">Chạm vào thiệp để mở</p>
-  </div>` : ''}`;
+  </div>` : ''}
+  </div>`;
 
   const scroller = $('#cdScroll');
-  card.querySelectorAll('.cd-h').forEach(splitHeading);
   // Cuộn trong khung thiệp (scrollIntoView ở các mục cuối sẽ kéo lệch cả khung #card)
-  const goTo = (id) => { const el = $(`#${id}`); if (el) scroller.scrollTo({ top: el.offsetTop, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); };
-  $('#cdOpen').onclick = () => { if (!musicTouched) setMusic(true); goTo('cdInvite'); };
-  $('#cdHint').onclick = () => goTo('cdInvite');
-  ['#cdDock', '#cdNav'].forEach((sel) => $(sel).addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) goTo(b.dataset.go); }));
-  $('#cdEnter').onclick = enter3d;
-  $('#cdEnterTop').onclick = enter3d;
+  const goTo = (id) => { const el = $(`#${id}`); if (el) scroller.scrollTo({ top: el.offsetTop - 8, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); };
+  $('#cdHint').onclick = () => { if (!musicTouched) setMusic(true); goTo('cdInvite'); };
+  $('#cdUp').onclick = () => scroller.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  $('#cdEnter')?.addEventListener('click', enter3d);
   $('#cdShare').onclick = share;
   $('#cdMusic').onclick = () => { musicTouched = true; setMusic(!musicOn); };
   $('#giftToggle')?.addEventListener('click', openGift);
-  if (desktop.matches && $('#giftToggle')) { $('#giftToggle').parentElement.remove(); $('#giftBox').classList.remove('hidden'); }
-  // Nút trong vé tiệc: tới phần xác nhận (chọn sẵn bên) hoặc mừng cưới (làm nổi tài khoản của bên đó); copy số tài khoản
+  // Lưu ngày cưới vào lịch: iPhone/iPad/Mac mở file .ics, máy khác mở Google Lịch
+  $('#cdCal').onclick = () => {
+    const links = calendarLinks(mainEv);
+    if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
+      const a = document.createElement('a');
+      a.href = links.ics;
+      a.download = 'dam-cuoi.ics';
+      a.click();
+    } else open(links.google, '_blank', 'noopener');
+  };
+  // Nút trong thiệp: tới phần xác nhận (chọn sẵn bên) hoặc mừng cưới (làm nổi tài khoản của bên đó); copy số tài khoản
   card.addEventListener('click', async (e) => {
     const r = e.target.closest('[data-rsvp]');
     if (r) {
@@ -447,7 +381,7 @@ function renderCard() {
     }
     const c = e.target.closest('[data-copy]');
     if (c) {
-      try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = '✅ Đã copy số tài khoản'; } catch { /* trình duyệt chặn */ }
+      try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = '✅ Đã sao chép số tài khoản'; } catch { /* trình duyệt chặn */ }
     }
   });
 
@@ -464,42 +398,14 @@ function renderCard() {
 
   // Chạm vào chỗ trống: nảy một trái tim nhỏ (dùng click để không bắn tim khi đang vuốt cuộn)
   card.addEventListener('click', (e) => {
-    if (reduceMotion.matches || e.target.closest('button, a, input, textarea, select, label, iframe, .cd-env, .cd-dock')) return;
+    if (reduceMotion.matches || !e.target.closest('.cd') || e.target.closest('button, a, input, textarea, select, label, .cd-env')) return;
     const h = document.createElement('i');
     h.className = 'cd-tap';
-    h.textContent = ['❤', '💗', '🌸', '✨'][Math.floor(Math.random() * 4)];
+    h.textContent = '❤';
     h.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--r:${Math.round((Math.random() - 0.5) * 50)}deg`;
     card.append(h);
     setTimeout(() => h.remove(), 1000);
   });
-
-  // Máy tính: nút chính "hút" nhẹ theo con trỏ, thẻ ngân hàng nghiêng 3D theo chuột
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion.matches) {
-    let magnet = null;
-    card.addEventListener('pointermove', (e) => {
-      const m = e.target.closest('.magnet');
-      if (magnet && magnet !== m) magnet.style.translate = '';
-      magnet = m;
-      if (m) {
-        const r = m.getBoundingClientRect();
-        m.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`;
-      }
-      const bank = e.target.closest('.cd-bank');
-      if (bank) {
-        const r = bank.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        bank.style.setProperty('--rx', `${((0.5 - y) * 16).toFixed(1)}deg`);
-        bank.style.setProperty('--ry', `${((x - 0.5) * 20).toFixed(1)}deg`);
-        bank.style.setProperty('--mx', `${(x * 100).toFixed(0)}%`);
-        bank.style.setProperty('--my', `${(y * 100).toFixed(0)}%`);
-      }
-    }, { passive: true });
-    card.addEventListener('pointerout', (e) => {
-      const bank = e.target.closest('.cd-bank');
-      if (bank && !bank.contains(e.relatedTarget)) ['--rx', '--ry'].forEach((k) => bank.style.removeProperty(k));
-    });
-  }
 
   // Gợn sóng khi bấm nút
   card.addEventListener('pointerdown', (e) => {
@@ -525,76 +431,30 @@ function renderCard() {
   }, { root: scroller, rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
   animate(card);
 
-  // Tải dần album, lời chúc, bản đồ khi sắp cuộn tới
+  // Album dựng ngay (ảnh tự tải dần) để vị trí các phần bên dưới không đổi khi bấm nút cuộn tới; lời chúc tải khi sắp cuộn tới
+  renderAlbum();
   const lazy = new IntersectionObserver((list) => {
     for (const en of list) {
       if (!en.isIntersecting) continue;
       lazy.unobserve(en.target);
-      if (en.target.id === 'cdAlbum') renderAlbum();
       if (en.target.id === 'cdWish') loadWishes();
-      if (en.target.id === 'cdEvents') loadMaps();
     }
   }, { root: scroller, rootMargin: '0px 0px 400px 0px' });
-  ['cdAlbum', 'cdWish', 'cdEvents'].forEach((id) => lazy.observe($(`#${id}`)));
+  lazy.observe($('#cdWish'));
 
-  // Dock chỉ hiện khi đã qua ảnh bìa (máy tính: bìa nằm cố định bên trái nên luôn hiện)
-  new IntersectionObserver(([en]) => {
-    coverOn = en.isIntersecting;
-    $('#cdDock').classList.toggle('hidden', en.isIntersecting && !desktop.matches);
-  }, { root: scroller, threshold: 0.35 }).observe($('#cdTop'));
-  const ind = $('#cdDockInd');
-  const moveInd = () => {
-    const b = $('#cdDock .on');
-    ind.style.opacity = b ? 1 : 0;
-    if (b) ind.style.transform = `translateX(${b.offsetLeft}px)`, ind.style.width = `${b.offsetWidth}px`;
-  };
-  const spy = new IntersectionObserver((list) => {
-    for (const en of list) {
-      if (!en.isIntersecting) continue;
-      card.querySelectorAll('[data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === en.target.id));
-      moveInd();
-    }
-  }, { root: scroller, rootMargin: '-45% 0px -50% 0px' });
-  addEventListener('resize', moveInd);
-  ['cdTop', 'cdInvite', 'cdEvents', 'cdAlbum', 'cdStory', 'cdRsvp', 'cdWish', 'cdGift', 'cdParty'].forEach((id) => { const el = $(`#${id}`); if (el) spy.observe(el); });
+  // Ảnh bìa chỉ đổi khi bìa đang hiện
+  new IntersectionObserver(([en]) => { coverOn = en.isIntersecting; }, { root: scroller, threshold: 0.2 }).observe($('#cdTop'));
 
-  // Cuộn: thanh tiến độ, ảnh bìa trôi chậm (parallax), đường thời gian chuyện tình tự vẽ
-  const prog = $('#cdProg');
-  const media = $('#cdMedia');
-  const coverText = $('#cdCoverText');
-  const story = $('#cdStoryList');
-  const nav = $('#cdNav');
+  // Cuộn: ảnh "Save the Date" trôi chậm hơn trang, nút lên đầu trang hiện sau màn đầu
   const stdImg = $('#cdStdImg');
-  const gridEl = $('#cdGrid');
-  const wide = matchMedia('(min-width: 1024px)');
+  const up = $('#cdUp');
   let ticking = false;
   const update = () => {
     ticking = false;
-    const st = scroller.scrollTop;
     const h = scroller.clientHeight;
-    const max = Math.max(1, scroller.scrollHeight - h);
-    const sr = story?.getBoundingClientRect();
     const dr = stdImg?.parentElement.getBoundingClientRect();
-    // Album ghép trên PC: mỗi ô trôi một tốc độ (đọc hết vị trí trước rồi mới ghi)
-    const gr = gridEl.classList.contains('collage') ? gridEl.getBoundingClientRect() : null;
-    // Ô càng thấp trên màn hình càng bị đẩy xuống thêm, tốc độ mỗi ô khác nhau một chút → các ô chỉ giãn ra, không đè lên nhau
-    const parEls = gr && wide.matches && !reduceMotion.matches && gr.bottom > 0 && gr.top < h ? [...gridEl.querySelectorAll('[data-par]')] : null;
-    const parY = parEls?.map((el) => (gr.top + el.offsetTop + el.offsetHeight / 2 - h / 2) * el.dataset.par);
-    prog.style.transform = `scaleX(${Math.min(1, st / max).toFixed(4)})`;
-    nav.classList.toggle('scrolled', st > 30);
-    if (!reduceMotion.matches) {
-      if (st < h * 1.2) {
-        const k = Math.min(1, st / h);
-        media.style.transform = `scale(${(1 + k * 0.12).toFixed(4)})`;
-        coverText.style.transform = `translate3d(0, ${(st * 0.32).toFixed(1)}px, 0) scale(${(1 - k * 0.06).toFixed(4)})`;
-        coverText.style.opacity = Math.max(0, 1 - st / (h * 0.7)).toFixed(3);
-      }
-    }
-    // Ảnh "Save the Date" trôi chậm hơn trang
-    if (dr && !reduceMotion.matches && dr.bottom > 0 && dr.top < h) stdImg.style.transform = `translate3d(0, ${((dr.top + dr.height / 2 - h / 2) * -0.12).toFixed(1)}px, 0)`;
-    if (parEls) parEls.forEach((el, i) => { el.style.translate = `0 ${parY[i].toFixed(1)}px`; });
-    else if (gr && !wide.matches) gridEl.querySelectorAll('[data-par]').forEach((el) => { el.style.translate = ''; });
-    if (sr) story.style.setProperty('--p', Math.min(1, Math.max(0, (h * 0.8 - sr.top) / sr.height)).toFixed(3));
+    up.classList.toggle('show', scroller.scrollTop > h * 1.2);
+    if (dr && !reduceMotion.matches && dr.bottom > 0 && dr.top < h) stdImg.style.transform = `translate3d(0, ${((dr.top + dr.height / 2 - h / 2) * -0.1).toFixed(1)}px, 0)`;
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   scroller.addEventListener('scroll', onScroll, { passive: true });
@@ -607,14 +467,13 @@ function renderCard() {
   $('#wishForm').addEventListener('submit', sendWish);
 }
 
-// Tiêu đề hiện từng chữ: tách theo từ (không xuống dòng giữa từ) rồi theo ký tự (giữ nguyên dấu tiếng Việt)
-const seg = window.Intl?.Segmenter ? new Intl.Segmenter('vi', { granularity: 'grapheme' }) : null;
-function splitHeading(el) {
-  const text = el.textContent.trim();
-  let i = 0;
-  el.setAttribute('aria-label', text);
-  el.innerHTML = text.split(/\s+/).map((w) => `<span class="w" aria-hidden="true">${(seg ? [...seg.segment(w)].map((x) => x.segment) : [...w])
-    .map((c) => `<span class="ch" style="--i:${i++}">${esc(c)}</span>`).join('')}</span>`).join(' ');
+// Khối ngày giờ kiểu thiệp in: giờ | thứ – ngày – tháng | năm
+function whenBlock(p) {
+  return `<div class="cd-when">
+    <span class="w-side">${esc(p.t.replace(':', ' giờ '))}</span>
+    <span class="w-mid"><small>${weekday(p)}</small><b>${pad(p.D)}</b><small>Tháng ${p.M}</small></span>
+    <span class="w-side">Năm ${p.Y}</span>
+  </div>`;
 }
 
 function openEnvelope() {
@@ -666,22 +525,21 @@ function openGift(e) {
   burst(['🎁', '✨', '💝', '🎉']);
 }
 
-// Vị trí từng ảnh trong album ghép: [ô trên điện thoại (lưới 6 cột), ô trên PC (lưới 12 cột), kiểu, tốc độ trôi]
-// Ô viết theo grid-area: hàng đầu / cột đầu / span số hàng / span số cột
+// Vị trí từng ảnh trong album ghép (lưới 6 cột): [ô theo grid-area "hàng đầu / cột đầu / span số hàng / span số cột", kiểu]
 const COLLAGE = [
-  ['1/1/span 7/span 4', '1/1/span 9/span 5', 'ph-hero', 0.03],
-  ['3/5/span 5/span 2', '1/9/span 5/span 4', '', 0.06],
-  ['8/1/span 4/span 3', '4/6/span 6/span 3', 'ph-r1', 0.04],
-  ['8/4/span 3/span 3', '6/9/span 4/span 2', 'ph-round', 0.08],
-  ['11/4/span 5/span 3', '6/11/span 4/span 2', 'ph-r2', 0.05],
-  ['12/1/span 4/span 3', '10/1/span 5/span 3', 'ph-pola', 0.06],
-  ['16/1/span 4/span 6', '10/4/span 5/span 6', 'ph-wide', 0.03],
-  ['22/1/span 4/span 2', '10/10/span 6/span 3', 'ph-r1', 0.07],
-  ['22/3/span 4/span 2', '15/1/span 5/span 4', 'ph-pola ph-tilt', 0.04],
-  ['22/5/span 4/span 2', '16/9/span 5/span 4', 'ph-r2', 0.07],
-  ['26/1/span 6/span 4', '20/1/span 7/span 5', 'ph-r2', 0.05],
-  ['26/5/span 3/span 2', '22/6/span 6/span 3', 'ph-pola ph-tilt', 0.06],
-  ['29/5/span 3/span 2', '21/9/span 6/span 4', 'ph-arch', 0.07],
+  ['1/1/span 7/span 4', 'ph-hero'],
+  ['3/5/span 5/span 2', ''],
+  ['8/1/span 4/span 3', 'ph-r1'],
+  ['8/4/span 3/span 3', 'ph-round'],
+  ['11/4/span 5/span 3', 'ph-r2'],
+  ['12/1/span 4/span 3', 'ph-pola'],
+  ['16/1/span 4/span 6', 'ph-wide'],
+  ['23/1/span 4/span 2', 'ph-r1'],
+  ['23/3/span 4/span 2', 'ph-pola ph-tilt'],
+  ['23/5/span 4/span 2', 'ph-r2'],
+  ['27/1/span 6/span 4', 'ph-r2'],
+  ['27/5/span 3/span 2', 'ph-pola ph-tilt'],
+  ['30/5/span 3/span 2', 'ph-arch'],
 ];
 
 let albumDone = false;
@@ -691,24 +549,16 @@ function renderAlbum() {
   const grid = $('#cdGrid');
   const tile = (p, i, cls = '', style = '', big = false) => `<figure class="cd-ph ${cls}" data-a="curtain" style="--d:${(i % 3) * 0.1}s;${style}"><img loading="lazy" draggable="false" src="${esc(big ? p.src : p.thumb)}" alt="${esc(p.caption || 'Ảnh cưới')}" />${p.caption ? `<span>${esc(p.caption)}</span>` : ''}</figure>`;
   if (PHOTOS.length >= COLLAGE.length) {
-    // Bố cục ghép kiểu tạp chí: ô to nhỏ, vòm, tròn, polaroid nghiêng, ô chữ; trên PC các ô trôi lệch nhau khi cuộn
+    // Bố cục ghép kiểu tạp chí: ô to nhỏ, vòm, tròn, polaroid nghiêng, ô chữ
     grid.classList.add('collage');
-    grid.innerHTML = COLLAGE.map(([m, d, cls = '', par = 0], i) => tile(PHOTOS[i], i, cls, `--gm:${m};--gd:${d}`, /ph-hero|ph-wide/.test(cls)).replace('<figure', `<figure data-par="${par}"`)).join('')
-      + `<div class="cd-gtxt t-count" data-a="up" data-par="0.05" style="--gm:1/5/span 2/span 2;--gd:1/6/span 3/span 3"><b>${COLLAGE.length}</b><small>khoảnh khắc</small><i class="script">của chúng mình</i></div>`
-      + `<div class="cd-gtxt t-quote" data-a="up" data-par="0.05" style="--gm:20/1/span 2/span 6;--gd:16/5/span 4/span 4"><i class="script">Từ hôm nay, chung một nhà</i><small>${esc(WEDDING.groom)} ♡ ${esc(WEDDING.bride)} · ${esc(WEDDING.date)}</small></div>`;
+    const verse = esc(INVITE.verse || 'Từ hôm nay, chung một nhà').replace(/\n/g, '<br />');
+    grid.innerHTML = COLLAGE.map(([area, cls], i) => tile(PHOTOS[i], i, cls, `--gm:${area}`, /ph-hero|ph-wide/.test(cls))).join('')
+      + `<div class="cd-gtxt t-count" data-a="up" style="--gm:1/5/span 2/span 2"><b>${COLLAGE.length}</b><small>khoảnh khắc</small><i>của chúng mình</i></div>`
+      + `<div class="cd-gtxt t-quote" data-a="up" style="--gm:20/1/span 3/span 6"><i>${verse}</i></div>`;
   } else {
     grid.innerHTML = PHOTOS.slice(0, 9).map((p, i) => tile(p, i, i === 0 ? 'ph-xl' : (p.w || 4) > (p.h || 5) * 1.1 ? 'ph-land' : 'ph-port')).join('');
   }
   animate(grid);
-}
-
-let mapsDone = false;
-function loadMaps() {
-  if (mapsDone) return;
-  mapsDone = true;
-  card.querySelectorAll('.cd-map').forEach((m) => {
-    m.innerHTML = `<iframe loading="lazy" title="Bản đồ" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${m.dataset.q}&z=15&output=embed"></iframe>`;
-  });
 }
 
 // ---------- Đếm ngược ----------
@@ -716,7 +566,6 @@ function startCountdown() {
   const target = mainAt.getTime();
   const box = $('#cdCountBox');
   const cells = [...box.querySelectorAll('b')];
-  const rings = [...box.querySelectorAll('.fg')];
   const tick = () => {
     let s = Math.floor((target - Date.now()) / 1000);
     if (s <= 0) {
@@ -727,7 +576,6 @@ function startCountdown() {
     const d = Math.floor(s / 86400); s -= d * 86400;
     const h = Math.floor(s / 3600); s -= h * 3600;
     const m = Math.floor(s / 60); s -= m * 60;
-    [d / 365, h / 24, m / 60, s / 60].forEach((f, i) => rings[i]?.style.setProperty('--f', Math.min(1, f).toFixed(4)));
     // Số nào đổi thì lật nhẹ
     [d, h, m, s].forEach((v, i) => {
       const b = cells[i];

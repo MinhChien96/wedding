@@ -7,17 +7,17 @@ Web 3D cho khách mời tham dự đám cưới online: mỗi người tạo nh�
 Mở link là thấy **thiệp cưới 2D** nhẹ, mở nhanh trên điện thoại (chưa tải Three.js). Bấm "🎉 Vào tiệc cưới 3D" mới tải tiệc 3D; trong tiệc có nút "💌 Thiệp" để xem lại thiệp.
 
 - **Bì thư mở đầu**: "Thân gửi <tên khách>", chạm vào con dấu 囍 → nắp thư lật, thư trượt ra, hoa bung (lần chạm này cũng bật nhạc nền).
-- **Nhạc nền**: dùng chung bài YouTube với màn hình sân khấu tiệc 3D (`WEDDING.music.youtube`, âm lượng `cardVolume`), khung video được ẩn. YouTube lỗi/bị chặn thì tự dùng file `music.src` hoặc nhạc tự sinh. Nút nhạc góc trên có sóng nhạc chạy khi đang phát.
-- **Giao diện tông hồng nhẹ**: nền "cực quang" hồng – đào – tím nhạt trôi chậm có hạt giấy, các phần là thẻ kính trắng bo tròn, tiêu đề serif nghiêng lớn kèm nhãn đánh số (01 · Đếm ngược…), dải chữ chạy nghiêng "Save the date ✦ …".
-- **Bìa thiệp**: ảnh cưới trong khung vòm (tự đổi ảnh kiểu Ken Burns), huy hiệu chữ chạy vòng tròn, monogram chữ cái đầu tên, tên viết tay hiện dần, ảnh phóng nhẹ + chữ trôi khi cuộn, cánh hoa rơi khắp thiệp.
-- **Hiệu ứng**: tiêu đề hiện từng chữ, từng phần hiện dần khi cuộn (trượt, phóng, mờ → rõ), ô đếm ngược có vòng tiến độ và số lật, lịch trình dạng vé có khấc, album ghép với ảnh kéo rèm, đường thời gian tự vẽ, tường lời chúc chạy ngang 2 hàng, thẻ ngân hàng mừng cưới nghiêng 3D theo chuột, nút chọn có viên trượt, thanh điều hướng có viên chỉ báo trượt, nút hút theo con trỏ (máy tính), gợn sóng khi bấm, chạm chỗ trống nảy trái tim. Tự tắt khi máy bật "Giảm chuyển động".
-- **Responsive**: điện thoại nhỏ (320px), điện thoại xoay ngang, máy tính bảng (2 cột lịch trình, album ghép 6 cột) và máy tính có bố cục website riêng: thanh menu trên cùng (kính mờ khi cuộn), phần mở đầu chia đôi (tên lớn bên trái, ảnh vòm + polaroid bên phải), thiệp mời kiểu truyền thống nhà trai trái – nhà gái phải, vé lịch trình xếp hàng ngang + khối địa điểm có bản đồ lớn, album ghép 12 cột ảnh trôi lệch khi cuộn, chuyện tình dạng đường thời gian so le, xác nhận tham dự / mừng cưới / tiệc 3D chia hai cột.
-- **Lời mời**: chữ Hỷ, câu trích dẫn, thông tin bố mẹ hai họ, tên khách được mời, ngày giờ cả âm lịch.
-- **Đếm ngược** tới giờ cưới.
-- **Lịch trình**: Lễ Vu Quy / Lễ Thành Hôn / Tiệc cưới (giờ, địa điểm) với nút 🧭 Chỉ đường (Google Maps), 📅 thêm vào Google Lịch, 🍎 lịch iPhone (.ics), bản đồ nhúng.
+- **Nhạc nền**: dùng chung bài YouTube với màn hình sân khấu tiệc 3D (`WEDDING.music.youtube`, âm lượng `cardVolume`), khung video được ẩn. YouTube lỗi/bị chặn thì tự dùng file `music.src` hoặc nhạc tự sinh. Nút nhạc góc trái dưới có sóng nhạc chạy khi đang phát.
+- **Giao diện một cột kiểu điện thoại**: nền giấy trắng hồng, tiêu đề chữ in hoa Playfair Display, tên viết tay Alex Brush, nội dung Be Vietnam Pro (đều hỗ trợ đủ dấu tiếng Việt). Máy tính / máy tính bảng hiển thị y như điện thoại: khung thiệp rộng tối đa 440px ở giữa, nền ảnh cưới làm mờ.
+- **Bìa thiệp**: "Wedding Invitation", tên cô dâu chú rể, ảnh cưới trong khung vòm (tự đổi ảnh kiểu Ken Burns), ngày giờ, tên khách được mời.
+- **Hiệu ứng**: các phần hiện dần khi cuộn, tên viết tay hiện dần, ảnh album kéo rèm, trái tim trên lịch đập nhẹ, ảnh Save the Date trôi chậm. Tự tắt khi máy bật "Giảm chuyển động".
+- **Nút nổi**: bật/tắt nhạc (góc trái dưới), lên đầu trang (góc phải dưới).
+- **Lời mời** (phần nổi bật nhất): chữ Hỷ, bố mẹ hai họ, tên cô dâu chú rể, tên khách được mời, tiệc chính của khách với khối ngày giờ kiểu thiệp in (giờ | thứ – ngày – tháng | năm), ngày âm lịch, nơi tổ chức, nút 🧭 Chỉ đường và Xác nhận tham dự.
+- **Save the Date + đếm ngược**: ảnh cưới kèm lịch tháng đánh dấu tim các ngày cưới, đếm ngược tới tiệc chính, nút lưu ngày cưới vào lịch (iPhone mở file .ics, máy khác mở Google Lịch).
+- **Lịch trình ngày cưới**: từng lễ / tiệc (giờ, ngày, âm lịch, nơi tổ chức); tiệc có nút Xác nhận tham dự và Mừng cưới. **Địa điểm tổ chức**: gộp các lễ cùng một nơi, mỗi nơi một nút Xem chỉ đường (Google Maps).
 - **Album ảnh cưới**: ảnh ghép kiểu tạp chí (to nhỏ xen kẽ, vòm, tròn, polaroid nghiêng; bố cục trong `COLLAGE` ở `src/invite.js`). Chỉ để ngắm: không mở ảnh lớn, không có nút tải.
 - **Thêm ảnh**: chạy lại `npm run album` (xem dưới), rồi xếp ảnh mới vào bảng `COLLAGE`. Lệnh giữ nguyên `public/og.jpg` đang có (thêm `--og` nếu muốn tạo lại từ ảnh).
-- **Chuyện tình yêu**: các mốc thời gian (`STORY` trong `src/config.js`).
+- **Tiệc cưới 3D**: đang ẩn khỏi thiệp (`INVITE.party3d: false`). Bật lại thì hiện một ô gọn gần cuối thiệp; khi ẩn vẫn vào được bằng link `?3d`.
 - **Xác nhận tham dự (RSVP)**: có đến không, mấy người, khách nhà trai/nhà gái, lời nhắn. Lưu ở Firebase `wedding/rsvp`.
 - **Lời chúc**: gửi từ thiệp, dùng chung sổ lưu bút với tiệc 3D.
 - **Hộp mừng cưới**: mã VietQR + số tài khoản (nút copy).
@@ -43,7 +43,7 @@ npm run album -- ~/Pictures/anh-cuoi  # thư mục ảnh gốc (jpg/png/heic...)
 npm run album -- ~/Pictures/anh-cuoi --cover "05 - Bien.jpg"   # chọn ảnh làm og:image
 ```
 
-Chọn ảnh cho từng vị trí trên thiệp trong `INVITE.photos` (`src/config.js`): `cover` (ảnh trong khung vòm ở bìa), `polaroid`, `saveDate` (dải "Save the Date" tràn màn hình kèm lịch tháng), `duo` (cặp ảnh xen giữa kèm câu thơ), `thanks` (ảnh ở lời cảm ơn). Ngày âm lịch của từng lễ tự tính từ ngày dương (`src/lunar.js`).
+Chọn ảnh cho từng vị trí trên thiệp trong `INVITE.photos` (`src/config.js`): `cover` (ảnh trong khung vòm ở bìa), `saveDate` (ảnh "Save the Date" kèm lịch tháng), `thanks` (ảnh ở lời cảm ơn). Câu thơ trong album: `INVITE.verse`. Ngày âm lịch của từng lễ tự tính từ ngày dương (`src/lunar.js`).
 
 Script thu nhỏ ảnh (WebP 1600px + ảnh nhỏ 640px) vào `public/album/`, tạo `src/album.json` và `public/og.jpg` (1200×630, chỉ khi chưa có hoặc chạy kèm `--og`). Ảnh xếp theo tên file; tên kiểu `03 - Dạo phố cổ.jpg` thành chú thích "Dạo phố cổ". Ảnh bìa thiệp: `INVITE.cover` trong `src/config.js` (để trống = ảnh đầu tiên). Chưa có ảnh thật thì thiệp hiện ảnh mẫu vẽ bằng canvas.
 
@@ -97,7 +97,7 @@ Mở http://localhost:5173. Mở thêm vài tab để thấy nhiều người c�
 ## Tuỳ biến
 
 - Tên cô dâu chú rể, ngày, giờ, địa điểm, hashtag, thông tin nhận mừng cưới: sửa trong `src/config.js`.
-- Nội dung thiệp (bố mẹ hai họ, các lễ, địa chỉ, giờ đếm ngược, âm lịch, trang phục, hạn xác nhận) trong `INVITE`, chuyện tình yêu trong `STORY` (`src/config.js`). Giao diện thiệp: `src/invite.js`, `src/card.css`. Tiêu đề / mô tả khi chia sẻ link được lấy từ `WEDDING` lúc build (`vite.config.js`).
+- Nội dung thiệp (bố mẹ hai họ, các lễ, địa chỉ, âm lịch, hạn xác nhận) trong `INVITE` (`src/config.js`). Giao diện thiệp: `src/invite.js`, `src/card.css`. Tiêu đề / mô tả khi chia sẻ link được lấy từ `WEDDING` lúc build (`vite.config.js`).
 - Bố cục khu vực: `ZONES` trong `src/venue.js`. Mô hình sân khấu, bàn tiệc, cổng hoa... nằm trong `buildVenue()` ở cùng file.
 - Nhân vật và biểu cảm: `src/avatar.js`. Vật trang trí mới (xe hoa, đài phun nước, piano, cún...): `src/decor.js`. Hiệu ứng (pháo hoa, đèn trời, bóng bay...): `src/effects.js`. Sao, đom đóm, cánh hoa rơi: `src/ambient.js`.
 - Điểm tương tác (E/R) và hành động nhanh: `INTERACTS`, `ACTIONS` trong `src/main.js`. Mở trang với `?debug` để truy cập `window.__wedding` trong console.

@@ -42,17 +42,14 @@ export const INVITE = {
   // Ảnh dùng ở từng chỗ trên thiệp (thứ tự trong public/album theo tên file gốc IMG_1728 → 01 … IMG_1743 → 13)
   photos: {
     cover: '/album/03.webp', // bìa: ảnh trong khung vòm
-    polaroid: '/album/01.webp', // ảnh polaroid nghiêng cạnh khung vòm (máy tính)
     saveDate: '/album/08.webp', // dải "Save the Date" tràn màn hình + lịch tháng
-    duo: ['/album/07.webp', '/album/10.webp'], // cặp ảnh xen giữa kèm câu thơ
     thanks: '/album/09.webp', // nền lời cảm ơn cuối thiệp
   },
   cover: '/album/03.webp',
   // Ngày giờ chính để đếm ngược khi link không ghi bên nào (giờ Việt Nam): tiệc nhà trai.
   // Link của khách nhà gái tự đếm ngược tới tiệc nhà gái.
   at: '2026-12-20T11:00:00+07:00',
-  quote: 'Yêu là cùng nhau nhìn về một hướng – và từ hôm nay, chúng mình cùng đi chung một con đường.',
-  // Câu thơ ở đoạn ảnh xen giữa
+  // Câu thơ trong album ảnh
   verse: 'Hôn nhân là chuyện cả đời,\nYêu người vừa ý, cưới người mình thương…',
   groomFull: 'Minh Chiến',
   brideFull: 'Nguyễn Xim',
@@ -78,18 +75,10 @@ export const INVITE = {
     { side: 'trai', who: 'Chú rể', bank: WEDDING.gift.bank, bankId: WEDDING.gift.bankId, account: WEDDING.gift.account, owner: WEDDING.gift.owner },
     { side: 'gai', who: 'Cô dâu', bank: '', bankId: '', account: '', owner: '' }, // ⚠️ CẦN BỔ SUNG: tài khoản cô dâu
   ],
-  dress: 'Tông pastel nhẹ nhàng (hồng, kem, xanh nhạt) – không bắt buộc',
+  // Hiện ô "Tiệc cưới 3D online" trên thiệp (tắt thì vẫn vào được tiệc 3D bằng link ?3d)
+  party3d: false,
   rsvpBy: '10.12.2026', // ⚠️ CẦN BỔ SUNG: hạn xác nhận tham dự
 };
-
-// Chuyện tình yêu (mốc thời gian trên thiệp) – ⚠️ CẦN BỔ SUNG: đang là nội dung mẫu, để [] nếu không muốn hiện
-export const STORY = [
-  { when: '2019', icon: '☕', title: 'Lần đầu gặp nhau', text: 'Một buổi cà phê cuối tuần do bạn chung rủ – không ai nghĩ đó là khởi đầu.' },
-  { when: '2020', icon: '💌', title: 'Chính thức hẹn hò', text: 'Sau rất nhiều tin nhắn chúc ngủ ngon, một người đã dũng cảm nói lời yêu.' },
-  { when: '2021 – 2025', icon: '🗺️', title: 'Cùng nhau đi khắp Việt Nam', text: 'Mộc Châu, Hạ Long, Hội An, Mũi Né... mỗi chuyến đi là một trái tim trên bản đồ kỷ niệm.' },
-  { when: '2026', icon: '💍', title: 'Lời cầu hôn', text: 'Một chiếc nhẫn, một câu hỏi và một cái gật đầu.' },
-  { when: '20.12.2026', icon: '💒', title: 'Về chung một nhà', text: 'Và chúng mình rất mong có bạn ở đó.' },
-];
 
 // ====== Đố vui "Ai hiểu Chiến & Xim nhất?" ======
 // Mỗi lượt chơi lấy ngẫu nhiên 6 câu. c = vị trí đáp án đúng (bắt đầu từ 0).
