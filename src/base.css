@@ -1,6 +1,6 @@
 /* Nền chung cho thiệp và trang quản trị */
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif; color: #3d2b33; background: #f3e6eb; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif; color: #3d2b33; background: #f3e6eb; font-variant-numeric: lining-nums; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .hidden { display: none !important; }
 .script { font-family: var(--script, 'Alex Brush', 'Great Vibes', cursive); }
