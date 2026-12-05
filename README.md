@@ -19,7 +19,7 @@ Mở link là thấy **thiệp cưới 2D** nhẹ, mở nhanh trên điện tho�
 - **Thêm ảnh**: chạy lại `npm run album` (xem dưới), rồi xếp ảnh mới vào bảng `COLLAGE`. Lệnh giữ nguyên `public/og.jpg` đang có (thêm `--og` nếu muốn tạo lại từ ảnh).
 - **Tiệc cưới 3D**: đang ẩn khỏi thiệp (`INVITE.party3d: false`). Bật lại thì hiện một ô gọn gần cuối thiệp; khi ẩn vẫn vào được bằng link `?3d`.
 - **Xác nhận tham dự (RSVP)**: có đến không, mấy người, khách nhà trai/nhà gái, lời nhắn. Lưu ở Firebase `wedding/rsvp`.
-- **Lời chúc**: gửi từ thiệp, dùng chung sổ lưu bút với tiệc 3D.
+- **Lời chúc**: không còn trên thiệp; khách gửi lời chúc trong tiệc 3D (xem ở tab Lời chúc của trang quản lý).
 - **Hộp mừng cưới**: mã VietQR + số tài khoản (nút copy).
 - **Thiệp riêng cho từng khách** (link `?g=<mã khách>`): mở ra là bì thư "Thân gửi Anh Tuấn & người thương"; thiệp ghi "Trân trọng kính mời Anh Tuấn cùng người thương", tự đổi "Kính gửi / Kính mời" với người lớn (cô, chú, bác, ông bà, gia đình…), có **lời nhắn riêng** dành cho khách đó, chỉ hiện lễ của bên mời, form xác nhận điền sẵn tên và số người, vào tiệc 3D được điền sẵn tên. Link cũ `?to=Tên&side=trai` vẫn dùng được.
 - **Ô xem trước khi gửi link** (Zalo, Messenger, Facebook): trên Vercel, `middleware.js` tự điền tên khách vào tiêu đề – ví dụ "💌 Thân mời Anh Tuấn & người thương – Thiệp cưới Chiến & Xim".

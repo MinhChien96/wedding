@@ -287,16 +287,6 @@ function renderCard() {
       </div>
     </section>` : ''}
 
-    <section class="cd-sec" id="cdWish">
-      ${head('Sổ lưu bút')}
-      <form class="cd-form cd-box" id="wishForm" data-a="up">
-        <input id="wName" maxlength="20" required placeholder="Tên của bạn" autocomplete="nickname" />
-        <textarea id="wText" maxlength="300" rows="3" required placeholder="Gửi lời chúc tới cô dâu chú rể..."></textarea>
-        <button class="cd-btn primary wide">💌 Gửi lời chúc</button>
-      </form>
-      <div class="cd-wishes" id="wishList"><p class="cd-note">Đang tải lời chúc...</p></div>
-    </section>
-
     ${INVITE.party3d ? `<section class="cd-sec" id="cdParty">
       <div class="cd-party" data-a="up">
         <h3>🎉 Tiệc cưới 3D online</h3>
@@ -423,16 +413,8 @@ function renderCard() {
   }, { root: scroller, rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
   animate(card);
 
-  // Album dựng ngay (ảnh tự tải dần) để vị trí các phần bên dưới không đổi khi bấm nút cuộn tới; lời chúc tải khi sắp cuộn tới
+  // Album dựng ngay (ảnh tự tải dần) để vị trí các phần bên dưới không đổi khi bấm nút cuộn tới
   renderAlbum();
-  const lazy = new IntersectionObserver((list) => {
-    for (const en of list) {
-      if (!en.isIntersecting) continue;
-      lazy.unobserve(en.target);
-      if (en.target.id === 'cdWish') loadWishes();
-    }
-  }, { root: scroller, rootMargin: '0px 0px 400px 0px' });
-  lazy.observe($('#cdWish'));
 
   // Ảnh bìa chỉ đổi khi bìa đang hiện
   new IntersectionObserver(([en]) => { coverOn = en.isIntersecting; }, { root: scroller, threshold: 0.2 }).observe($('#cdTop'));
@@ -455,8 +437,6 @@ function renderCard() {
 
   startCountdown();
   renderRsvp();
-  $('#wName').value = (store.get('wedding-profile')?.name || guest.to || '').slice(0, 20);
-  $('#wishForm').addEventListener('submit', sendWish);
 }
 
 // Tiệc trong phần lời mời: (tên tiệc khi thiệp ghi cả hai nhà) · giờ ngày · âm lịch · nơi tổ chức · nút
@@ -674,66 +654,7 @@ function renderRsvp() {
   });
 }
 
-// ---------- Lời chúc (dùng chung sổ lưu bút với tiệc 3D) ----------
-let wishes = [];
-let wishesLoaded = false;
-// Từ 4 lời chúc trở lên: "bức tường yêu thương" 2 hàng chạy ngang ngược chiều nhau (chạm/rê chuột để dừng)
-function renderWishes(fresh = false) {
-  const list = [...wishes].reverse().slice(0, 30);
-  const item = (w, i, dup) => `<div class="cd-wish${fresh && !i && !dup ? ' new' : ''}"${dup ? ' aria-hidden="true"' : ''}><p>${esc(w.text)}</p><small>— <b>${esc(w.name)}</b>${w.sub ? ` · ${esc(w.sub)}` : ''}</small></div>`;
-  const box = $('#wishList');
-  box.classList.toggle('wall', list.length >= 4);
-  if (!list.length) {
-    box.innerHTML = '<p class="cd-note">Chưa có lời chúc nào. Hãy là người đầu tiên! ✍️</p>';
-  } else if (list.length < 4) {
-    box.innerHTML = `<div data-a="up">${list.map((w, i) => item(w, i)).join('')}</div>`;
-  } else {
-    const rows = [list.filter((_, i) => i % 2 === 0), list.filter((_, i) => i % 2 === 1)];
-    box.innerHTML = rows.map((r, k) => `<div class="cd-wall-row${k ? ' rev' : ''}" data-a="${k ? 'right' : 'left'}" ${dl(k * 0.15)}>
-      <div class="cd-wall-track" style="--t:${Math.max(24, r.length * 7)}s">${r.map((w) => item(w, list.indexOf(w))).join('')}${r.map((w) => item(w, 1, true)).join('')}</div></div>`).join('');
-  }
-  animate(box);
-}
-async function loadWishes() {
-  if (wishesLoaded) return;
-  wishesLoaded = true;
-  try {
-    const fb = await firebase();
-    const snap = await fb.get(fb.query(fb.ref(fb.db, `${fb.ROOT}/wishes`), fb.orderByKey(), fb.limitToLast(30)));
-    wishes = [];
-    snap.forEach((s) => { wishes.push(s.val()); });
-  } catch (err) {
-    console.warn('Wishes failed', err);
-  }
-  renderWishes();
-}
-let lastWish = 0;
-async function sendWish(e) {
-  e.preventDefault();
-  if (Date.now() - lastWish < 10000) return;
-  const w = { name: $('#wName').value.trim().slice(0, 20) || 'Khách', sub: guest.side ? `Khách ${SIDES[guest.side].toLowerCase()}` : 'Thiệp mời', text: $('#wText').value.trim().slice(0, 300), gift: false, time: Date.now(), id: 'card' };
-  if (!w.text) return;
-  const btn = $('#wishForm button');
-  btn.disabled = true;
-  try {
-    const fb = await firebase();
-    await fb.set(fb.push(fb.ref(fb.db, `${fb.ROOT}/wishes`)), w);
-    lastWish = Date.now();
-    wishes.push(w);
-    renderWishes(true);
-    $('#wishList').scrollTop = 0;
-    $('#wText').value = '';
-    btn.textContent = '💖 Đã gửi, cảm ơn bạn!';
-    burst();
-  } catch (err) {
-    console.warn('Wish failed', err);
-    btn.textContent = 'Chưa gửi được – thử lại';
-  }
-  btn.disabled = false;
-  setTimeout(() => { btn.textContent = '💌 Gửi lời chúc'; }, 3000);
-}
-
-// Tim bay lên khi gửi xong
+// Tim bay lên khi gửi xác nhận / mở hộp mừng cưới
 function burst(icons = ['💗', '💖', '💕', '🌸']) {
   if (reduceMotion.matches) return;
   for (let i = 0; i < 18; i++) {

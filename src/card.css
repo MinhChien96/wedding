@@ -361,20 +361,8 @@
 .cd-done p { margin: 0 0 8px; }
 .cd-done.pop, .cd-gift.pop { animation: cBounceIn 0.7s var(--spring) both; }
 
-/* ---------- Lời chúc: tường chạy ngang ---------- */
-.cd-wishes { margin-top: 20px; text-align: left; }
-.cd-wishes:not(.wall) > div { display: flex; flex-direction: column; gap: 10px; }
-.cd-wishes.wall { margin-inline: -24px; display: flex; flex-direction: column; gap: 12px; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.cd-wall-row { overflow: hidden; }
-@keyframes cMarquee { to { transform: translateX(-50%); } }
-.cd-wall-track { display: flex; gap: 12px; width: max-content; padding: 4px 6px 10px; animation: cMarquee var(--t, 40s) linear infinite; }
-.cd-wall-row.rev .cd-wall-track { animation-direction: reverse; }
-.cd-wishes.wall:hover .cd-wall-track, .cd-wishes.wall:active .cd-wall-track { animation-play-state: paused; }
+/* ---------- Lời chúc (trang quản lý) ---------- */
 .cd-wish { background: #fff; border-radius: 18px; padding: 14px 16px; border: 1px solid var(--line); }
-.wall .cd-wish { width: 236px; flex: none; }
-.wall .cd-wish p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.cd-wish.new { animation: cWishNew 2s ease both; }
-@keyframes cWishNew { 0%, 30% { background: #ffe9f1; box-shadow: 0 0 0 3px rgba(235, 180, 199, 0.6); } }
 .cd-wish p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 .cd-wish p::before { content: '“'; font-family: var(--serif); font-size: 26px; line-height: 0; vertical-align: -9px; margin-right: 2px; color: var(--rose-2); }
 .cd-wish small { color: var(--muted); font-size: 12px; }
@@ -456,7 +444,6 @@
   .cd-when .w-mid { padding: 0 12px; }
   .cd-when .w-side { font-size: 14.5px; }
   .cd-ev { grid-template-columns: 68px minmax(0, 1fr); gap: 0 10px; }
-  .cd-wishes.wall { margin-inline: -18px; }
   .cd-foot-photo { margin: 0 -18px; }
 }
 
