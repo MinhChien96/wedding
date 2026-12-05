@@ -42,6 +42,8 @@ npm run album -- ~/Pictures/anh-cuoi  # thư mục ảnh gốc (jpg/png/heic...)
 npm run album -- ~/Pictures/anh-cuoi --cover "05 - Bien.jpg"   # chọn ảnh làm og:image
 ```
 
+Chọn ảnh cho từng vị trí trên thiệp trong `INVITE.photos` (`src/config.js`): `cover` (ảnh trong khung vòm ở bìa), `polaroid`, `saveDate` (dải "Save the Date" tràn màn hình kèm lịch tháng), `duo` (cặp ảnh xen giữa kèm câu thơ), `thanks` (ảnh ở lời cảm ơn). Ngày âm lịch của từng lễ tự tính từ ngày dương (`src/lunar.js`).
+
 Script thu nhỏ ảnh (WebP 1600px + ảnh nhỏ 640px) vào `public/album/`, tạo `src/album.json` và `public/og.jpg` (1200×630). Ảnh xếp theo tên file; tên kiểu `03 - Dạo phố cổ.jpg` thành chú thích "Dạo phố cổ". Ảnh bìa thiệp: `INVITE.cover` trong `src/config.js` (để trống = ảnh đầu tiên). Chưa có ảnh thật thì thiệp hiện ảnh mẫu vẽ bằng canvas.
 
 ## Tính năng tiệc 3D

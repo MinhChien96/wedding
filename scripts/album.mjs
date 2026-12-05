@@ -33,7 +33,9 @@ for (const [i, f] of files.entries()) {
   const img = sharp(join(src, f)).rotate(); // xoay theo EXIF
   const big = await img.clone().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(join(out, `${id}.webp`));
   await img.clone().resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toFile(join(out, 'thumb', `${id}.webp`));
-  const caption = basename(f, extname(f)).replace(/^[\d\s._-]+/, '').replace(/[_]+/g, ' ').trim();
+  // Tên file máy ảnh (IMG_1234, DSC01234…) không phải chú thích
+  const name = basename(f, extname(f));
+  const caption = /^(img|dsc|dscf|dcim|pxl|photo|_mg)[\s_-]*\d+/i.test(name) ? '' : name.replace(/^[\d\s._-]+/, '').replace(/[_]+/g, ' ').trim();
   list.push({ src: `/album/${id}.webp`, thumb: `/album/thumb/${id}.webp`, w: big.width, h: big.height, caption, file: f });
   console.log(`✔ ${f} → ${id}.webp (${big.width}×${big.height}, ${Math.round(big.size / 1024)} KB)`);
 }

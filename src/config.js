@@ -33,35 +33,54 @@ export const WEDDING = {
   },
 };
 
-// ====== Thiệp cưới online (trang đầu tiên khi mở link) ======
+// ====== Thiệp cưới online (trang đầu tiên khi mở link) – dùng chung cho cả nhà trai và nhà gái ======
 // Ảnh cưới: chạy `npm run album -- <thư-mục-ảnh-gốc>` để thu nhỏ ảnh vào public/album/ và tạo src/album.json.
-// Chưa có ảnh thật thì thiệp hiện ảnh mẫu vẽ sẵn.
-// Link riêng cho từng khách: ?to=Anh%20Tuấn&side=trai (side: trai | gai) – tạo hàng loạt ở trang ?admin.
+// Link riêng cho từng khách tạo ở trang quản lý ?admin (khách nhà trai chỉ thấy lễ nhà trai, khách nhà gái chỉ thấy lễ nhà gái).
+// Ngày âm lịch tự tính theo ngày dương, không cần điền.
+// ⚠️ CẦN BỔ SUNG = thông tin đang để tạm, cần cô dâu chú rể gửi lại.
 export const INVITE = {
-  // Ảnh bìa, ví dụ '/album/01.webp'. Để trống → dùng ảnh đầu tiên trong album.
-  cover: '',
-  // Ngày giờ chính (đếm ngược), theo giờ Việt Nam
+  // Ảnh dùng ở từng chỗ trên thiệp (thứ tự trong public/album theo tên file gốc IMG_1728 → 01 … IMG_1738 → 10)
+  photos: {
+    cover: '/album/03.webp', // bìa: ảnh trong khung vòm
+    polaroid: '/album/01.webp', // ảnh polaroid nghiêng cạnh khung vòm (máy tính)
+    saveDate: '/album/08.webp', // dải "Save the Date" tràn màn hình + lịch tháng
+    duo: ['/album/07.webp', '/album/10.webp'], // cặp ảnh xen giữa kèm câu thơ
+    thanks: '/album/09.webp', // nền lời cảm ơn cuối thiệp
+  },
+  cover: '/album/03.webp',
+  // Ngày giờ chính để đếm ngược (giờ Việt Nam) – ⚠️ CẦN BỔ SUNG
   at: '2026-12-20T17:30:00+07:00',
-  lunar: 'Tức ngày 12 tháng 11 năm Bính Ngọ',
   quote: 'Yêu là cùng nhau nhìn về một hướng – và từ hôm nay, chúng mình cùng đi chung một con đường.',
-  groomFull: 'Nguyễn Minh Chiến',
-  brideFull: 'Nguyễn Thị Xim',
+  // Câu thơ ở đoạn ảnh xen giữa
+  verse: 'Hôn nhân là chuyện cả đời,\nYêu người vừa ý, cưới người mình thương…',
+  groomFull: 'Nguyễn Minh Chiến', // ⚠️ CẦN BỔ SUNG: xác nhận họ tên đầy đủ
+  brideFull: 'Nguyễn Thị Xim', // ⚠️ CẦN BỔ SUNG: xác nhận họ tên đầy đủ
   families: [
+    // ⚠️ CẦN BỔ SUNG: họ tên bố mẹ, địa chỉ, thứ bậc của con (Trưởng nam / Thứ nam / Út nam…)
     { side: 'trai', title: 'Nhà trai', father: 'Ông Nguyễn Văn A', mother: 'Bà Trần Thị B', address: 'Xã Yên Thường, Gia Lâm, Hà Nội', child: 'Trưởng nam' },
     { side: 'gai', title: 'Nhà gái', father: 'Ông Nguyễn Văn C', mother: 'Bà Phạm Thị D', address: 'Phường Hồng Hải, Hạ Long, Quảng Ninh', child: 'Út nữ' },
   ],
-  // side: 'trai' | 'gai' | 'all' – link có &side=... chỉ hiện lễ của bên đó (và các lễ 'all')
-  // start/end: giờ Việt Nam dạng YYYY-MM-DDTHH:mm. map: true → nhúng bản đồ Google ngay dưới lễ này.
+  // Các lễ & tiệc của hai bên. side: 'trai' | 'gai' | 'all' (khách nhà nào chỉ thấy lễ nhà đó và các lễ 'all').
+  // kind: 'le' (lễ) | 'tiec' (tiệc – có nút xác nhận tham dự & mừng cưới). start/end: giờ Việt Nam YYYY-MM-DDTHH:mm.
+  // map: true → có thẻ "Địa điểm tổ chức" kèm bản đồ. mapUrl: link Google Maps chính xác (để trống thì tìm theo địa chỉ).
+  // ⚠️ CẦN BỔ SUNG: ngày giờ, nơi tổ chức, địa chỉ của từng lễ / tiệc
   events: [
-    { side: 'gai', icon: '🏮', name: 'Lễ Vu Quy', start: '2026-12-20T08:00', end: '2026-12-20T10:00', place: 'Tư gia nhà gái', address: 'Phường Hồng Hải, Hạ Long, Quảng Ninh' },
-    { side: 'trai', icon: '💒', name: 'Lễ Thành Hôn', start: '2026-12-20T11:00', end: '2026-12-20T13:00', place: 'Tư gia nhà trai', address: 'Xã Yên Thường, Gia Lâm, Hà Nội' },
-    { side: 'all', icon: '🥂', name: 'Tiệc cưới', start: '2026-12-20T17:30', end: '2026-12-20T21:00', place: WEDDING.venue, address: 'Ocean Park, Gia Lâm, Hà Nội', map: true },
+    { side: 'gai', kind: 'tiec', icon: '🥂', name: 'Tiệc cưới nhà gái', start: '2026-12-19T17:00', end: '2026-12-19T21:00', place: 'Tư gia nhà gái', address: 'Phường Hồng Hải, Hạ Long, Quảng Ninh', map: true, mapUrl: '' },
+    { side: 'gai', kind: 'le', icon: '🏮', name: 'Lễ Vu Quy', start: '2026-12-20T08:00', end: '2026-12-20T10:00', place: 'Tư gia nhà gái', address: 'Phường Hồng Hải, Hạ Long, Quảng Ninh' },
+    { side: 'trai', kind: 'le', icon: '💒', name: 'Lễ Thành Hôn', start: '2026-12-20T11:00', end: '2026-12-20T13:00', place: 'Tư gia nhà trai', address: 'Xã Yên Thường, Gia Lâm, Hà Nội' },
+    { side: 'trai', kind: 'tiec', icon: '🥂', name: 'Tiệc cưới nhà trai', start: '2026-12-20T17:30', end: '2026-12-20T21:00', place: WEDDING.venue, address: 'Ocean Park, Gia Lâm, Hà Nội', map: true, mapUrl: '' },
+  ],
+  // Mừng cưới: mỗi bên một tài khoản. bankId = mã BIN ngân hàng cho mã VietQR (TPBank 970423, Vietcombank 970436,
+  // Techcombank 970407, MB 970422, BIDV 970418, VietinBank 970415, Agribank 970405, ACB 970416, VPBank 970432…)
+  gifts: [
+    { side: 'trai', who: 'Chú rể', bank: WEDDING.gift.bank, bankId: WEDDING.gift.bankId, account: WEDDING.gift.account, owner: WEDDING.gift.owner },
+    { side: 'gai', who: 'Cô dâu', bank: '', bankId: '', account: '', owner: '' }, // ⚠️ CẦN BỔ SUNG: tài khoản cô dâu
   ],
   dress: 'Tông pastel nhẹ nhàng (hồng, kem, xanh nhạt) – không bắt buộc',
-  rsvpBy: '10.12.2026',
+  rsvpBy: '10.12.2026', // ⚠️ CẦN BỔ SUNG: hạn xác nhận tham dự
 };
 
-// Chuyện tình yêu (mốc thời gian trên thiệp)
+// Chuyện tình yêu (mốc thời gian trên thiệp) – ⚠️ CẦN BỔ SUNG: đang là nội dung mẫu, để [] nếu không muốn hiện
 export const STORY = [
   { when: '2019', icon: '☕', title: 'Lần đầu gặp nhau', text: 'Một buổi cà phê cuối tuần do bạn chung rủ – không ai nghĩ đó là khởi đầu.' },
   { when: '2020', icon: '💌', title: 'Chính thức hẹn hò', text: 'Sau rất nhiều tin nhắn chúc ngủ ngon, một người đã dũng cảm nói lời yêu.' },
