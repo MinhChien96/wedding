@@ -16,7 +16,7 @@ export const MEDIA_INDEX = `${ROOT}/admin/media`;
 // Chữ trên thiệp ({khach} = tên khách trên link riêng, không có thì "Quý khách")
 export const TEXT_DEFAULTS = {
   kicker: 'Wedding Invitation',
-  lead: 'Trân trọng báo tin lễ thành hôn của con chúng tôi',
+  lead: 'Trân trọng báo tin lễ thành hôn của',
   invite: 'tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi',
   honor: 'Sự hiện diện của {khach} là niềm vinh hạnh cho gia đình chúng tôi!',
   rsvp: 'Để gia đình chuẩn bị đón tiếp chu đáo, bạn vui lòng báo giúp chúng mình nhé!',
@@ -61,6 +61,8 @@ export function mergeSite(saved) {
   const out = { ...d };
   for (const k of ['at', 'verse']) if (typeof saved[k] === 'string') out[k] = saved[k];
   for (const k of ['couple', 'music', 'texts', 'show']) out[k] = { ...d[k], ...(saved[k] || {}) };
+  // Câu mặc định cũ (xưng "con chúng tôi") → câu chung mới
+  if (out.texts.lead === 'Trân trọng báo tin lễ thành hôn của con chúng tôi') out.texts.lead = d.texts.lead;
   for (const k of ['cover', 'saveDate', 'thanks']) if (saved[k]) out[k] = { ...pic(), ...saved[k] };
   out.families = arr(saved.families, d.families).map((f, i) => ({ ...d.families[i], ...f }));
   out.events = arr(saved.events, d.events).map((e) => ({ side: 'all', kind: 'le', name: '', start: out.at, end: '', place: '', address: '', mapUrl: '', ...e }));

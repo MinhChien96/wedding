@@ -3,7 +3,7 @@
 // và được ưu tiên hơn bản này (xem src/site.js). Ngày âm lịch tự tính theo ngày dương.
 // Thông tin lễ cưới theo thiệp giấy. ⚠️ CẦN BỔ SUNG = thông tin đang để tạm, cần cô dâu chú rể gửi lại.
 
-const NHA_TRAI = 'Thôn Đại Bản, xã Thuận An, TP. Hà Nội';
+const NHA_TRAI = 'Thôn Đại Bản, Xã Thuận An, TP. Hà Nội';
 const NHA_GAI = 'Xóm Vinh Quang, TDP Thuần Xuyên, P. Đường Hào, Hưng Yên';
 
 export const WEDDING = {

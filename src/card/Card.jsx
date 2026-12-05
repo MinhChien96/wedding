@@ -17,6 +17,8 @@ function Parent({ v }) {
   const m = String(v || '').match(/^(Ông|Bà|Cụ)\s+(.+)$/);
   return m ? <p><i>{m[1]}</i>{m[2]}</p> : <p>{v}</p>;
 }
+// Địa chỉ: viết hoa chữ đầu mỗi phần ("xã Thuận An" → "Xã Thuận An")
+const addr = (a) => String(a || '').split(',').map((x) => x.trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase())).filter(Boolean).join(', ');
 const Orn = () => <div className="cd-orn" aria-hidden="true">♥</div>;
 
 export default function Card({ site, guest }) {
@@ -150,15 +152,15 @@ export default function Card({ site, guest }) {
             <div className="cd-families">
               {families.map((f, i) => (
                 <div className="cd-fam" data-a="up" style={dl(0.1 + i * 0.12)} key={f.side || i}>
-                  <h4>{f.title}</h4><Parent v={f.father} /><Parent v={f.mother} /><small>{f.address}</small>
+                  <h4>{f.title}</h4><Parent v={f.father} /><Parent v={f.mother} /><small>{addr(f.address)}</small>
                 </div>
               ))}
             </div>
             <p className="cd-lead" data-a="up">{T.lead}</p>
             <div className="cd-couple">
-              <div><p className="script" data-a="write">{names[0].name}</p><small data-a="up" style={dl(0.4)}>{names[0].child || names[0].role}</small></div>
+              <div><p className="script" data-a="write">{names[0].name}</p>{names[0].child && <small data-a="up" style={dl(0.4)}>{names[0].child}</small>}</div>
               <span className="amp script" data-a="zoom" style={dl(0.5)}>&</span>
-              <div><p className="script" data-a="write" style={dl(0.6)}>{names[1].name}</p><small data-a="up" style={dl(1)}>{names[1].child || names[1].role}</small></div>
+              <div><p className="script" data-a="write" style={dl(0.6)}>{names[1].name}</p>{names[1].child && <small data-a="up" style={dl(1)}>{names[1].child}</small>}</div>
             </div>
             <Orn />
             <p className="cd-label" data-a="up">Trân trọng kính mời</p>
@@ -203,7 +205,7 @@ export default function Card({ site, guest }) {
                         <h3>{ev.name}</h3>
                         {ev.side !== 'all' && !/nhà (trai|gái)/i.test(ev.name) && <span className="ev-tag">{SIDES[ev.side] || ''}</span>}
                         <p className="cd-lunar">({lunarOf(p)})</p>
-                        <p className="ev-place">📍 <b>{ev.place}</b>{ev.address && <><br /><span>{ev.address}</span></>}</p>
+                        <p className="ev-place">📍 <b>{ev.place}</b>{ev.address && <><br /><span>{addr(ev.address)}</span></>}</p>
                       </div>
                       {ev.kind === 'tiec' && (
                         <div className="ev-cta">
@@ -324,7 +326,7 @@ function PartyBlock({ ev, titled, onRsvp, onCal }) {
       </div>
       <p className="cd-lunar" data-a="up">({lunarOf(p)})</p>
       <p className="cd-place" data-a="up">Tại {ev.place}</p>
-      {ev.address && <p className="cd-addr" data-a="up">{ev.address}</p>}
+      {ev.address && <p className="cd-addr" data-a="up">{addr(ev.address)}</p>}
       <div className="cd-actions" data-a="up">
         <a className="cd-btn" target="_blank" rel="noopener noreferrer" href={dirUrl(ev)}>🧭 Chỉ đường</a>
         <button className="cd-btn primary" onClick={() => onRsvp(ev.side)}>Xác nhận tham dự</button>

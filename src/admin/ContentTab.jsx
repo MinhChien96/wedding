@@ -28,8 +28,8 @@ export default function ContentTab({ draft: S, setDraft }) {
           <Field label="Họ tên chú rể (trong lời mời)" value={S.couple.groomFull} onChange={set('couple.groomFull')} />
           <Field label="Tên gọi cô dâu (trên bìa)" value={S.couple.bride} onChange={set('couple.bride')} />
           <Field label="Họ tên cô dâu (trong lời mời)" value={S.couple.brideFull} onChange={set('couple.brideFull')} />
-          <Field label="Thứ bậc chú rể" value={S.families[0]?.child} onChange={set('families.0.child')} placeholder="Chú rể" hint="VD: Trưởng nam, Thứ nam. Để trống thì ghi “Chú rể”" />
-          <Field label="Thứ bậc cô dâu" value={S.families[1]?.child} onChange={set('families.1.child')} placeholder="Cô dâu" hint="VD: Trưởng nữ, Út nữ. Để trống thì ghi “Cô dâu”" />
+          <Field label="Thứ bậc chú rể" value={S.families[0]?.child} onChange={set('families.0.child')} placeholder="(không ghi)" hint="VD: Trưởng nam, Thứ nam. Để trống thì không ghi gì dưới tên" />
+          <Field label="Thứ bậc cô dâu" value={S.families[1]?.child} onChange={set('families.1.child')} placeholder="(không ghi)" hint="VD: Trưởng nữ, Út nữ. Để trống thì không ghi gì dưới tên" />
         </div>
       </Card>
 
