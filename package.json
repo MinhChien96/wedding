@@ -1,9 +1,9 @@
 {
-  "name": "wedding-3d",
+  "name": "wedding-invite",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Đám cưới 3D online – khách mời tạo nhân vật, đi lại giữa các khu, chat, nhảy và gửi lời chúc",
+  "description": "Thiệp cưới online Chiến & Xim (React) – thiệp riêng từng khách, xác nhận tham dự, trang quản trị",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
@@ -13,9 +13,11 @@
   "dependencies": {
     "firebase": "^11.10.0",
     "qrcode-generator": "1.4.4",
-    "three": "^0.170.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
     "sharp": "0.33.5",
     "vite": "^6.0.0"
   }

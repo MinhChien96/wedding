@@ -3,87 +3,32 @@
     ".read": false,
     ".write": false,
     "wedding": {
-      "presence": {
+      "site": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'chixi@wedding.admin'"
+      },
+      "media": {
         ".read": true,
         "$id": {
-          ".write": true,
-          ".validate": "!newData.exists() || newData.child('j').isBoolean()"
+          ".write": "auth != null && auth.token.email === 'chixi@wedding.admin'",
+          ".validate": "newData.child('f').isString() && newData.child('f').val().length < 3000000 && newData.child('t').isString() && newData.child('t').val().length < 600000"
         }
       },
-      "peers": {
-        ".read": true,
-        "$id": {
-          ".write": true,
-          ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length <= 20)"
-        }
-      },
-      "st": {
-        ".read": true,
-        "$id": {
-          ".write": true,
-          ".validate": "!newData.exists() || newData.hasChildren(['p', 'r', 'a'])"
-        }
-      },
-      "events": {
-        ".read": true,
-        "$e": {
-          ".write": true,
-          ".validate": "!newData.exists() || (newData.child('t').isString() && newData.child('t').val().length <= 12 && (!newData.child('text').exists() || newData.child('text').val().length <= 120) && (!newData.child('prize').exists() || newData.child('prize').val().length <= 80))"
-        }
-      },
-      "wishes": {
-        ".read": true,
-        "$w": {
-          ".write": "!data.exists()",
-          ".validate": "newData.child('text').isString() && newData.child('text').val().length <= 300 && newData.child('name').isString() && newData.child('name').val().length <= 20"
-        }
+      "admin": {
+        ".read": "auth != null && auth.token.email === 'chixi@wedding.admin'",
+        ".write": "auth != null && auth.token.email === 'chixi@wedding.admin'"
       },
       "rsvp": {
-        ".read": true,
+        ".read": "auth != null && auth.token.email === 'chixi@wedding.admin'",
         "$uid": {
-          ".write": true,
+          ".write": "newData.exists() || (auth != null && auth.token.email === 'chixi@wedding.admin')",
           ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('go').isBoolean() && newData.child('n').isNumber() && newData.child('n').val() >= 0 && newData.child('n').val() <= 10 && newData.child('at').isNumber() && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 200)) && (!newData.child('side').exists() || newData.child('side').val() === '' || newData.child('side').val() === 'trai' || newData.child('side').val() === 'gai') && (!newData.child('to').exists() || (newData.child('to').isString() && newData.child('to').val().length <= 40)) && (!newData.child('g').exists() || (newData.child('g').isString() && newData.child('g').val().length <= 12))"
-        }
-      },
-      "likes": {
-        ".read": true,
-        "$wish": {
-          "$uid": {
-            ".write": true,
-            ".validate": "newData.isBoolean()"
-          }
-        }
-      },
-      "boards": {
-        ".read": true,
-        "$board": {
-          ".validate": "$board === 'quiz' || $board === 'hunt'",
-          "$uid": {
-            ".write": true,
-            ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('at').isNumber() && (!newData.child('score').exists() || (newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 20))"
-          }
-        }
-      },
-      "voice": {
-        ".read": true,
-        "$id": {
-          ".write": true,
-          ".validate": "!newData.exists() || (newData.child('mic').isBoolean() && newData.child('stage').isBoolean())"
-        }
-      },
-      "rtc": {
-        ".read": true,
-        "$to": {
-          "$msg": {
-            ".write": true,
-            ".validate": "!newData.exists() || (newData.child('from').isString() && newData.child('type').isString() && (!newData.child('sdp').exists() || newData.child('sdp').val().length < 20000) && (!newData.child('c').exists() || newData.child('c').val().length < 2000))"
-          }
         }
       },
       "guests": {
         "$id": {
           ".read": true,
-          ".write": true,
+          ".write": "auth != null && auth.token.email === 'chixi@wedding.admin'",
           ".validate": "$id.length >= 6 && $id.length <= 12 && (!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 60 && (!newData.child('t').exists() || newData.child('t').val().length <= 30) && (!newData.child('m').exists() || (newData.child('m').isString() && newData.child('m').val().length <= 300))))"
         }
       },
@@ -94,12 +39,6 @@
             ".write": true,
             ".validate": "newData.isNumber()"
           }
-        }
-      },
-      "vault": {
-        "$key": {
-          ".read": "$key.length >= 16",
-          ".write": "$key.length >= 16"
         }
       }
     }

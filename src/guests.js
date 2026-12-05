@@ -1,6 +1,6 @@
 // Khách mời của thiệp online. Mỗi khách có một link riêng ?g=<id>.
 // - Bản hiển thị (công khai, chỉ đọc được khi biết id): wedding/guests/<id> = { n, t, w, s, m }
-// - Bản quản lý đầy đủ: wedding/vault/<khoá quản lý>/guests/<id> (thêm c: lúc tạo, x: lúc đã gửi)
+// - Bản quản lý đầy đủ (chỉ tài khoản quản trị đọc được): wedding/admin/guests/<id> (thêm c: lúc tạo, x: lúc đã gửi)
 // Dùng chung cho thiệp, trang quản lý và middleware (ảnh xem trước khi gửi link) nên không đụng tới DOM.
 
 // Xưng hô hay dùng trên thiệp

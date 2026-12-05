@@ -1,5 +1,4 @@
-// Nhạc nền thiệp: phát tiếng của video YouTube (cùng link với màn hình sân khấu tiệc 3D), khung video được ẩn đi.
-// Không phụ thuộc Three.js để thiệp vẫn nhẹ. Tiệc 3D (video.js) dùng chung bộ tải YouTube API ở đây.
+// Nhạc nền thiệp: phát tiếng của video YouTube (link đặt ở trang quản trị), khung video được ẩn đi.
 
 export function parseYouTubeId(url) {
   if (!url) return '';

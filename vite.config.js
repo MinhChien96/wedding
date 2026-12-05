@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 import { WEDDING } from './src/config.js';
 
 // Điền tiêu đề / ảnh xem trước (Zalo, Messenger, Facebook không chạy JS nên phải có sẵn trong HTML).
@@ -9,6 +10,8 @@ import { WEDDING } from './src/config.js';
 function weddingMeta() {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const couple = `${WEDDING.groom} & ${WEDDING.bride}`;
+  const [Y, M, D] = WEDDING.at.slice(0, 10).split('-');
+  const date = `${D}.${M}.${Y}`;
   const host = process.env.VITE_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '');
   // ?v=… đổi mỗi khi ảnh đổi → Messenger/Zalo/Facebook tải lại ảnh mới thay vì dùng bản đã lưu
   let ver = '';
@@ -16,11 +19,11 @@ function weddingMeta() {
   const vars = {
     SITE_URL: host.replace(/\/$/, ''),
     OG_IMAGE: `${host.replace(/\/$/, '')}/og.jpg${ver ? `?v=${ver}` : ''}`,
-    OG_ALT: `Ảnh cưới ${couple} – Thiệp mời cưới ${WEDDING.date}`,
+    OG_ALT: `Ảnh cưới ${couple} – Thiệp mời cưới ${date}`,
     SITE_NAME: `Đám cưới ${couple}`,
-    PAGE_TITLE: `${couple} · Thiệp mời cưới ${WEDDING.date}`,
-    PAGE_DESC: `Trân trọng kính mời bạn tới chung vui trong ngày cưới của ${couple} – ${WEDDING.date}. Xem thiệp, lịch lễ cưới hai họ, chỉ đường và xác nhận tham dự.`,
-    OG_TITLE: `💌 Thiệp mời cưới ${couple} · ${WEDDING.date}`,
+    PAGE_TITLE: `${couple} · Thiệp mời cưới ${date}`,
+    PAGE_DESC: `Trân trọng kính mời bạn tới chung vui trong ngày cưới của ${couple} – ${date}. Xem thiệp, lịch lễ cưới hai họ, chỉ đường và xác nhận tham dự.`,
+    OG_TITLE: `💌 Thiệp mời cưới ${couple} · ${date}`,
     OG_DESC: `Trân trọng kính mời bạn tới chung vui cùng gia đình hai họ trong ngày trọng đại của chúng mình. Bấm để xem thiệp, giờ lễ, chỉ đường và xác nhận tham dự 💍`,
   };
   return {
@@ -33,7 +36,7 @@ function weddingMeta() {
 }
 
 export default defineConfig({
-  plugins: [weddingMeta()],
+  plugins: [react(), weddingMeta()],
   server: { port: 5173 },
   build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
 });
