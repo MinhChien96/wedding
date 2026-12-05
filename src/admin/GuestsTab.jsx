@@ -28,7 +28,8 @@ export default function GuestsTab({ api, site, rsvp, toast }) {
   const formRef = useRef(null);
   const couple = coupleOf(site);
 
-  useEffect(() => api.watch('wedding/admin/guests', (v) => setGuests(v || {}), (e) => { setGuests({}); setErr(dbMessage(e)); }), [api]);
+  // Bỏ bản ghi hỏng (không phải object / không có tên) để không làm hỏng trang
+  useEffect(() => api.watch('wedding/admin/guests', (v) => setGuests(Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([, g]) => g && typeof g === 'object' && typeof g.n === 'string'))), (e) => { setGuests({}); setErr(dbMessage(e)); }), [api]);
   useEffect(() => { api.get('wedding/admin/tpl').then((v) => { if (v) setTpl(v); }).catch(() => {}); }, [api]);
   // Lượt mở thiệp của từng khách (nút views/<id> chỉ đọc được khi biết id)
   const ids = useMemo(() => Object.keys(guests || {}), [guests]);

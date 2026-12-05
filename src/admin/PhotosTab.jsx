@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BUILTIN, MEDIA_INDEX, MEDIA_PATH, pic, posStyle, rememberMedia } from '../site.js';
 import { useMedia } from '../card/Photo.jsx';
-import { albumLayout } from '../card/Album.jsx';
+import AlbumSorter from './AlbumSorter.jsx';
 import { processImage, newMediaId } from './images.js';
 import { dbMessage } from './db.js';
 import { Card, Modal } from './ui.jsx';
@@ -77,7 +77,6 @@ export default function PhotosTab({ api, draft: S, setDraft, toast }) {
     } catch (e) { toast(`⚠️ ${dbMessage(e)}`); }
   };
 
-  const items = albumLayout(S.album);
   const ed = editing && getAt(editing.path);
   return (
     <section className="ad-sec">
@@ -117,24 +116,13 @@ export default function PhotosTab({ api, draft: S, setDraft, toast }) {
         </div>
       </Card>
 
-      <Card title="📚 Album" sub="Xem đúng như trên thiệp: lưới 2 cột khung dọc, ảnh “to” chiếm cả hàng. Ảnh lẻ cuối nhóm tự thành ảnh to."
+      <Card title="📚 Album" sub="Đổi thứ tự: giữ ngón tay lên ảnh một chút rồi kéo tới chỗ mới (máy tính: bấm giữ chuột rồi kéo). Chạm vào ảnh để đổi ảnh to / nhỏ, chỉnh vị trí hoặc bỏ khỏi album."
         actions={<button className="ad-btn sm primary" onClick={() => setPicker({ multi: true, onPick: (srcs) => setAlbum((a) => [...a, ...srcs.map((s) => ({ ...pic(s), big: false }))]) })}>＋ Thêm ảnh</button>}>
         {!S.album.length && <div className="ad-empty">Album đang trống – bấm “Thêm ảnh”.</div>}
-        <div className="ad-alb">
-          {items.map(({ p, big }, i) => (
-            <figure className={`ad-alb-it${big ? ' big' : ''}`} key={`${p.src}-${i}`}>
-              <div className="ad-frame" style={{ aspectRatio: big ? FRAME.big : FRAME.small }}><Img p={p} kind={big ? 'f' : 't'} /></div>
-              <span className="ad-alb-n">{i + 1}{big && !p.big ? ' · tự to' : ''}</span>
-              <div className="ad-alb-tools">
-                <button className="ad-icon" disabled={!i} onClick={() => setAlbum((a) => { const l = [...a]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; return l; })} title="Lên trước">←</button>
-                <button className="ad-icon" disabled={i === items.length - 1} onClick={() => setAlbum((a) => { const l = [...a]; [l[i + 1], l[i]] = [l[i], l[i + 1]]; return l; })} title="Ra sau">→</button>
-                <button className={`ad-icon${p.big ? ' on' : ''}`} onClick={() => setAlbum((a) => a.map((x, j) => (j === i ? { ...x, big: !x.big } : x)))} title="Ảnh to / nhỏ">⤢</button>
-                <button className="ad-icon" onClick={() => setEditing({ path: `album.${i}`, ratio: big ? FRAME.big : FRAME.small })} title="Chỉnh vị trí">✥</button>
-                <button className="ad-icon danger" onClick={() => setAlbum((a) => a.filter((_, j) => j !== i))} title="Bỏ khỏi album">✕</button>
-              </div>
-            </figure>
-          ))}
-        </div>
+        {S.album.length > 0 && (
+          <AlbumSorter album={S.album} setAlbum={setAlbum} ratioOf={(big) => (big ? FRAME.big : FRAME.small)}
+            onEditPos={(i, big) => setEditing({ path: `album.${i}`, ratio: big ? FRAME.big : FRAME.small })} />
+        )}
       </Card>
 
       {picker && (

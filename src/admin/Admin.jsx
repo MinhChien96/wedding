@@ -1,7 +1,7 @@
 // Trang quản trị: /?admin – đăng nhập bằng tài khoản quản trị, rồi:
 // · Xác nhận: khách đã xác nhận tham dự + lời chúc · Nội dung: mọi chữ, ngày giờ, lễ tiệc, mừng cưới, nhạc
 // · Hình ảnh: tải ảnh lên, chọn ảnh bìa / Save the Date / cảm ơn / album, chỉnh vị trí ảnh · Khách mời: link thiệp riêng
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useRef, useState } from 'react';
 import './admin.css';
 import { backend, authMessage, dbMessage } from './db.js';
 import { SITE_PATH, mergeSite, saveDraft, coupleOf } from '../site.js';
@@ -9,6 +9,13 @@ import RsvpTab from './RsvpTab.jsx';
 import ContentTab from './ContentTab.jsx';
 import PhotosTab from './PhotosTab.jsx';
 import GuestsTab from './GuestsTab.jsx';
+
+// Dữ liệu xác nhận đọc từ Firebase: bỏ dòng hỏng, ép đúng kiểu (bản cũ / dữ liệu lạ không làm hỏng trang)
+const txt = (v) => (v == null ? '' : typeof v === 'object' ? '' : String(v));
+const cleanRsvp = (v) => Object.entries(v && typeof v === 'object' ? v : {})
+  .filter(([, r]) => r && typeof r === 'object')
+  .map(([id, r]) => ({ id, name: txt(r.name) || '(không tên)', go: !!r.go, n: Number(r.n) || 0, side: ['trai', 'gai'].includes(r.side) ? r.side : '', note: txt(r.note), to: txt(r.to), g: txt(r.g), at: Number(r.at) || 0 }))
+  .sort((a, b) => b.at - a.at);
 
 const TABS = [['rsvp', '💌', 'Xác nhận'], ['content', '📝', 'Nội dung'], ['photos', '🖼️', 'Hình ảnh'], ['guests', '👥', 'Khách mời']];
 const mock = import.meta.env.DEV && location.search.includes('mock');
@@ -25,7 +32,30 @@ export default function Admin() {
   }, []);
   if (!api || user === undefined) return <div className="ad-wrap"><div className="cd-splash"><i>💌</i><p>Đang tải…</p></div></div>;
   if (!user) return <Login api={api} />;
-  return <Shell api={api} />;
+  return <Guard api={api}><Shell api={api} /></Guard>;
+}
+
+// Lỗi bất ngờ khi hiển thị → hiện lỗi + nút tải lại / đăng xuất, thay vì trang trắng
+class Guard extends Component {
+  constructor(props) { super(props); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidCatch(err, info) { console.error('Admin lỗi', err, info?.componentStack); }
+  render() {
+    const { err } = this.state;
+    if (!err) return this.props.children;
+    return (
+      <div className="ad-wrap ad-login-wrap">
+        <div className="ad-login">
+          <div className="ad-login-ic">⚠️</div>
+          <h1>Trang quản trị gặp lỗi</h1>
+          <p className="ad-err" style={{ textAlign: 'left', overflowWrap: 'anywhere' }}>{String(err?.message || err)}</p>
+          <p className="ad-muted small">Chụp màn hình này gửi người làm thiệp nhé.</p>
+          <button className="ad-btn primary wide" onClick={() => { sessionStorage.removeItem('ad-tab'); location.reload(); }}>Tải lại</button>
+          <button className="ad-btn ghost wide" onClick={() => { this.props.api.logout(); this.setState({ err: null }); }}>Đăng xuất</button>
+        </div>
+      </div>
+    );
+  }
 }
 
 function Login({ api }) {
@@ -77,7 +107,7 @@ function Shell({ api }) {
   useEffect(() => { sessionStorage.setItem('ad-tab', tab); }, [tab]);
   useEffect(() => {
     api.get(SITE_PATH).then((v) => { const s = mergeSite(v); setSaved(s); setDraft(s); }).catch((e) => { setLoadErr(dbMessage(e)); const s = mergeSite(null); setSaved(s); setDraft(s); });
-    return api.watch('wedding/rsvp', (v) => setRsvp(Object.entries(v || {}).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.at || 0) - (a.at || 0))),
+    return api.watch('wedding/rsvp', (v) => setRsvp(cleanRsvp(v)),
       (e) => { setRsvp([]); setLoadErr(dbMessage(e)); });
   }, [api]);
 
