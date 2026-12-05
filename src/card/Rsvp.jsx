@@ -5,7 +5,7 @@ import { ROOT, rest, deviceUid } from '../fbconfig.js';
 import { partySize } from '../guests.js';
 import { SIDES, store, burst } from './lib.js';
 
-export default function Rsvp({ guest, side, host }) {
+export default function Rsvp({ guest, side, host, onClose }) {
   const [mine, setMine] = useState(() => store.get('wedding-rsvp'));
   const [edit, setEdit] = useState(false);
   const v0 = mine || { name: guest.to, go: true, n: partySize(guest), side: guest.side, note: '' };
@@ -22,12 +22,15 @@ export default function Rsvp({ guest, side, host }) {
 
   if (mine && !edit) {
     return (
-      <div className="cd-box" data-a="up">
+      <div className="cd-box">
         <div className="cd-done pop">
           <p>{mine.go ? '🥳' : '💐'} <b>{mine.name}</b> {mine.go ? <>sẽ tham dự cùng <b>{mine.n}</b> người</> : 'không thể tham dự'}{mine.side ? ` · ${SIDES[mine.side]}` : ''}</p>
           {mine.note && <p className="cd-note">“{mine.note}”</p>}
           <p className="cd-note">{mine.go ? 'Hẹn gặp bạn tại tiệc cưới nhé!' : 'Cảm ơn bạn đã báo – chúng mình vẫn rất vui khi nhận được lời chúc của bạn.'}</p>
-          <button className="cd-btn sm" onClick={() => setEdit(true)}>✏️ Sửa lại</button>
+          <div className="cd-done-act">
+            <button className="cd-btn sm" onClick={() => setEdit(true)}>✏️ Sửa lại</button>
+            {onClose && <button className="cd-btn sm primary" onClick={onClose}>Đóng</button>}
+          </div>
         </div>
       </div>
     );
@@ -55,7 +58,7 @@ export default function Rsvp({ guest, side, host }) {
   const step = (d) => { setN((x) => Math.min(10, Math.max(1, x + d))); setTick((t) => t + 1); };
 
   return (
-    <div className="cd-box" data-a="up">
+    <div className="cd-box">
       <form className="cd-form" onSubmit={submit}>
         <input maxLength={40} required placeholder="Họ tên *" value={name} onChange={(e) => setName(e.target.value)} />
         <div className="cd-seg" style={{ '--n': 2, '--i': go ? 0 : 1 }}>

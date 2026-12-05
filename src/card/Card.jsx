@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lunarText } from '../lunar.js';
 import { coupleOf, dateOf, dateLongOf, pad, parts, vnDate } from '../site.js';
-import { params, reduceMotion, SIDES, addToCalendar, dirUrl, burst, createMusic } from './lib.js';
+import { params, reduceMotion, SIDES, store, addToCalendar, dirUrl, burst, createMusic } from './lib.js';
 import { useReveal } from './reveal.js';
 import Photo, { useMedia } from './Photo.jsx';
 import Album from './Album.jsx';
@@ -34,6 +34,7 @@ export default function Card({ site, guest }) {
   const [giftOpen, setGiftOpen] = useState(false);
   const [giftFlash, setGiftFlash] = useState({ side: '', n: 0 });
   const [rsvpSide, setRsvpSide] = useState({ side: guest.side, n: 0 });
+  const [rsvpOpen, setRsvpOpen] = useState(false);
   const music = useMemo(() => createMusic(S.music.youtube, 70, setMusicOn), [S.music.youtube]);
   const musicTouched = useRef(false);
 
@@ -125,7 +126,8 @@ export default function Card({ site, guest }) {
     setTimeout(() => s.remove(), 700);
   };
 
-  const askRsvp = (side) => { goTo('cdRsvp'); if (side !== 'all') setRsvpSide((v) => ({ side, n: v.n + 1 })); };
+  // Xác nhận tham dự mở dạng khung nổi ngay tại chỗ (không cuộn trang đi nơi khác)
+  const askRsvp = (side) => { if (side && side !== 'all') setRsvpSide((v) => ({ side, n: v.n + 1 })); setRsvpOpen(true); };
   const askGift = (side) => { setGiftOpen(true); setGiftFlash((v) => ({ side, n: v.n + 1 })); setTimeout(() => goTo('cdGift'), 30); };
   const share = async () => {
     const url = location.origin + location.pathname;
@@ -231,7 +233,7 @@ export default function Card({ site, guest }) {
             <section className="cd-sec" id="cdRsvp">
               <Head t="Xác nhận tham dự" />
               <p className="cd-note" data-a="up">{T.rsvp}</p>
-              <Rsvp guest={guest} side={rsvpSide} host={rootRef} />
+              <RsvpCta onOpen={() => askRsvp('')} />
             </section>
           )}
 
@@ -258,8 +260,43 @@ export default function Card({ site, guest }) {
         </button>
         <button className={`cd-fab cd-up${showUp ? ' show' : ''}`} aria-label="Lên đầu trang"
           onClick={() => scrollerRef.current.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' })}>↑</button>
+        {rsvpOpen && (
+          <Sheet title="Xác nhận tham dự" note={T.rsvp} onClose={() => setRsvpOpen(false)}>
+            <Rsvp guest={guest} side={rsvpSide} host={rootRef} onClose={() => setRsvpOpen(false)} />
+          </Sheet>
+        )}
         {S.music.title && <NowPlaying on={musicOn} title={S.music.title} />}
         {envState !== 'gone' && <Envelope state={envState} guest={guest} names={names} dateDots={dateDots} T={T} onOpen={openEnvelope} />}
+      </div>
+    </div>
+  );
+}
+
+// Nút mở khung xác nhận; đã xác nhận rồi thì hiện tóm tắt
+function RsvpCta({ onOpen }) {
+  const mine = store.get('wedding-rsvp');
+  return (
+    <div data-a="up">
+      {mine && <p className="cd-rsvp-sum">{mine.go ? `🥳 ${mine.name} sẽ tham dự cùng ${mine.n} người` : `💐 ${mine.name} không thể tham dự`}</p>}
+      <button className="cd-btn primary cd-rsvp-btn" onClick={onOpen}>{mine ? '✏️ Xem / sửa xác nhận' : '💌 Xác nhận tham dự'}</button>
+    </div>
+  );
+}
+
+// Khung nổi trượt lên từ dưới (đóng bằng ✕, chạm nền tối hoặc phím Esc)
+function Sheet({ title, note, onClose, children }) {
+  useEffect(() => {
+    const k = (e) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, [onClose]);
+  return (
+    <div className="cd-modal" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="cd-sheet" role="dialog" aria-modal="true" aria-label={title}>
+        <button className="cd-sheet-x" aria-label="Đóng" onClick={onClose}>✕</button>
+        <h2 className="cd-sheet-t">{title}</h2>
+        {note && <p className="cd-note">{note}</p>}
+        {children}
       </div>
     </div>
   );

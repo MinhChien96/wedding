@@ -336,6 +336,22 @@
 .cd-done p { margin: 0 0 8px; }
 .cd-done.pop, .cd-gift.pop { animation: cBounceIn 0.7s var(--spring) both; }
 
+/* ---------- Khung nổi xác nhận tham dự ---------- */
+.cd-rsvp-sum { margin: 0 0 12px; font-weight: 600; color: var(--rose-deep); }
+.cd-rsvp-btn { padding: 13px 26px; font-size: 15px; }
+.cd-done-act { display: flex; justify-content: center; gap: 8px; }
+.cd-modal { position: absolute; inset: 0; z-index: 8; display: flex; align-items: flex-end; background: rgba(61, 43, 51, 0.45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: cFade 0.25s both; }
+.cd-sheet {
+  position: relative; width: 100%; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; text-align: center;
+  padding: 22px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--paper);
+  box-shadow: 0 -20px 50px -20px rgba(61, 43, 51, 0.45); animation: cSheetUp 0.45s var(--ease) both;
+}
+.cd-sheet::before { content: ''; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line); }
+.cd-sheet-t { margin: 6px 0 6px; font-family: var(--serif); font-weight: 600; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
+.cd-sheet .cd-note { margin-bottom: 14px; }
+.cd-sheet-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0; border: none; border-radius: 50%; background: var(--blush); color: var(--rose-deep); font-size: 14px; }
+@keyframes cSheetUp { from { transform: translateY(100%); } to { transform: none; } }
+
 /* ---------- Mừng cưới: thẻ ngân hàng + QR ---------- */
 .cd-gift-btn span { display: inline-block; animation: cWiggle 2.8s ease-in-out infinite; }
 @keyframes cWiggle { 0%, 60%, 100% { transform: none; } 65% { transform: rotate(-16deg) scale(1.15); } 72% { transform: rotate(13deg) scale(1.15); } 79% { transform: rotate(-8deg); } 86% { transform: rotate(4deg); } }
