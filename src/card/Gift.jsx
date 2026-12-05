@@ -26,10 +26,7 @@ function GiftCard({ g, couple, date, flash }) {
   );
 }
 
-export default function Gift({ gifts, couple, date, open, flash, onOpen }) {
-  if (!open) {
-    return <div data-a="up"><button className="cd-btn primary cd-gift-btn" onClick={onOpen}><span>🎁</span> Mở hộp mừng cưới</button></div>;
-  }
+export default function Gift({ gifts, couple, date, flash }) {
   return (
     <div className="cd-gift pop">
       {gifts.map((g) => <GiftCard key={g.side} g={g} couple={couple} date={date} flash={flash.side === g.side ? flash.n : 0} />)}

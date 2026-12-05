@@ -128,7 +128,8 @@ export default function Card({ site, guest }) {
 
   // Xác nhận tham dự mở dạng khung nổi ngay tại chỗ (không cuộn trang đi nơi khác)
   const askRsvp = (side) => { if (side && side !== 'all') setRsvpSide((v) => ({ side, n: v.n + 1 })); setRsvpOpen(true); };
-  const askGift = (side) => { setGiftOpen(true); setGiftFlash((v) => ({ side, n: v.n + 1 })); setTimeout(() => goTo('cdGift'), 30); };
+  // Mở hộp mừng cưới dạng khung nổi; bấm từ tiệc của bên nào thì thẻ của bên đó lên đầu
+  const askGift = (side) => { setGiftFlash((v) => ({ side: side === 'all' ? '' : side, n: v.n + 1 })); setGiftOpen(true); burst(rootRef.current, ['🎁', '✨', '💝', '🎉']); };
   const share = async () => {
     const url = location.origin + location.pathname;
     const text = `Thiệp cưới ${couple} – ${dateLongOf(S)} 💍`;
@@ -241,8 +242,7 @@ export default function Card({ site, guest }) {
             <section className="cd-sec" id="cdGift">
               <Head t="Hộp mừng cưới" />
               <p className="cd-note" data-a="up">{T.gift}</p>
-              <Gift gifts={gifts} couple={couple} date={dateOf(S)} open={giftOpen} flash={giftFlash}
-                onOpen={() => { setGiftOpen(true); burst(rootRef.current, ['🎁', '✨', '💝', '🎉']); }} />
+              <div data-a="up"><button className="cd-btn primary cd-gift-btn" onClick={() => askGift('')}><span>🎁</span> Mở hộp mừng cưới</button></div>
             </section>
           )}
 
@@ -263,6 +263,12 @@ export default function Card({ site, guest }) {
         {rsvpOpen && (
           <Sheet title="Xác nhận tham dự" note={T.rsvp} onClose={() => setRsvpOpen(false)}>
             <Rsvp guest={guest} side={rsvpSide} host={rootRef} onClose={() => setRsvpOpen(false)} />
+          </Sheet>
+        )}
+        {giftOpen && (
+          <Sheet title="Hộp mừng cưới" note={T.gift} onClose={() => setGiftOpen(false)}>
+            <Gift gifts={giftFlash.side ? [...gifts].sort((a, b) => (b.side === giftFlash.side) - (a.side === giftFlash.side)) : gifts}
+              couple={couple} date={dateOf(S)} flash={giftFlash} />
           </Sheet>
         )}
         {S.music.title && <NowPlaying on={musicOn} title={S.music.title} />}
