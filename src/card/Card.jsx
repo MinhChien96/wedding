@@ -32,7 +32,7 @@ export default function Card({ site, guest }) {
   const [musicOn, setMusicOn] = useState(false);
   const [showUp, setShowUp] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
-  const [giftFlash, setGiftFlash] = useState({ side: '', n: 0 });
+  const [giftSide, setGiftSide] = useState('');
   const [rsvpSide, setRsvpSide] = useState({ side: guest.side, n: 0 });
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const music = useMemo(() => createMusic(S.music.youtube, 70, setMusicOn), [S.music.youtube]);
@@ -128,8 +128,8 @@ export default function Card({ site, guest }) {
 
   // Xác nhận tham dự mở dạng khung nổi ngay tại chỗ (không cuộn trang đi nơi khác)
   const askRsvp = (side) => { if (side && side !== 'all') setRsvpSide((v) => ({ side, n: v.n + 1 })); setRsvpOpen(true); };
-  // Mở hộp mừng cưới dạng khung nổi; bấm từ tiệc của bên nào thì thẻ của bên đó lên đầu
-  const askGift = (side) => { setGiftFlash((v) => ({ side: side === 'all' ? '' : side, n: v.n + 1 })); setGiftOpen(true); burst(rootRef.current, ['🎁', '✨', '💝', '🎉']); };
+  // Mở hộp mừng cưới dạng khung nổi; bấm từ tiệc của bên nào thì chỉ hiện tài khoản bên đó
+  const askGift = (side) => { setGiftSide(side === 'all' ? '' : side); setGiftOpen(true); burst(rootRef.current, ['🎁', '✨', '💝', '🎉']); };
   const share = async () => {
     const url = location.origin + location.pathname;
     const text = `Thiệp cưới ${couple} – ${dateLongOf(S)} 💍`;
@@ -267,8 +267,7 @@ export default function Card({ site, guest }) {
         )}
         {giftOpen && (
           <Sheet title="Hộp mừng cưới" note={T.gift} onClose={() => setGiftOpen(false)}>
-            <Gift gifts={giftFlash.side ? [...gifts].sort((a, b) => (b.side === giftFlash.side) - (a.side === giftFlash.side)) : gifts}
-              couple={couple} date={dateOf(S)} flash={giftFlash} />
+            <Gift gifts={gifts} side={giftSide} couple={couple} />
           </Sheet>
         )}
         {S.music.title && <NowPlaying on={musicOn} title={S.music.title} />}

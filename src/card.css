@@ -334,7 +334,7 @@
 .cd-err { color: #c81d25; font-size: 13px; margin: 0; }
 .cd-done { background: #fff; border-radius: 20px; padding: 20px; border: 1px solid var(--line); }
 .cd-done p { margin: 0 0 8px; }
-.cd-done.pop, .cd-gift.pop { animation: cBounceIn 0.7s var(--spring) both; }
+.cd-done.pop, .cd-gcard.pop { animation: cBounceIn 0.7s var(--spring) both; }
 
 /* ---------- Khung nổi xác nhận tham dự ---------- */
 .cd-rsvp-sum { margin: 0 0 12px; font-weight: 600; color: var(--rose-deep); }
@@ -355,23 +355,13 @@
 /* ---------- Mừng cưới: thẻ ngân hàng + QR ---------- */
 .cd-gift-btn span { display: inline-block; animation: cWiggle 2.8s ease-in-out infinite; }
 @keyframes cWiggle { 0%, 60%, 100% { transform: none; } 65% { transform: rotate(-16deg) scale(1.15); } 72% { transform: rotate(13deg) scale(1.15); } 79% { transform: rotate(-8deg); } 86% { transform: rotate(4deg); } }
-.cd-gift { display: grid; gap: 16px; margin-top: 8px; }
+.cd-gift { display: grid; gap: 12px; margin-top: 8px; }
+.cd-gift .cd-gwho { text-align: center; }
 .cd-gcard { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border-radius: 22px; background: #fff; border: 1px solid var(--line); }
-.cd-gcard.flash { animation: cFlash 1.6s ease; }
-@keyframes cFlash { 0%, 40% { box-shadow: 0 0 0 4px var(--rose-2); } }
 .cd-gwho { margin: 0; font-weight: 700; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose-deep); }
-.cd-bank {
-  position: relative; width: min(100%, 330px); aspect-ratio: 1.586; padding: 18px 20px; border-radius: 20px; color: #fff; text-align: left; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: space-between;
-  background: linear-gradient(135deg, #f0a0bb 0%, #d66f96 50%, #b07ad0 100%);
-  box-shadow: 0 26px 44px -24px rgba(164, 68, 106, 0.7);
-}
-.cd-bank::after { content: '♥'; position: absolute; right: -10px; bottom: -40px; font-size: 150px; line-height: 1; color: rgba(255, 255, 255, 0.12); pointer-events: none; }
-.bk-top { display: flex; justify-content: space-between; align-items: center; font-size: 16px; letter-spacing: 0.04em; }
-.bk-chip { width: 38px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #ffe7a8, #d9b46a); box-shadow: inset 0 0 0 1px rgba(120, 80, 20, 0.25); }
-.bk-num { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(19px, 6cqw, 22px); letter-spacing: 0.12em; text-shadow: 0 2px 6px rgba(120, 30, 70, 0.3); }
-.bk-foot { display: flex; justify-content: space-between; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.95; }
-.cd-gcard img { width: 200px; max-width: 80%; border-radius: 16px; background: #fff; padding: 8px; border: 1px solid var(--line); }
+.cd-qr { display: block; width: 100%; max-width: 340px; aspect-ratio: 1; object-fit: contain; border-radius: 18px; background: #fff; }
+.cd-acc { margin: -4px 0 0; font-size: 15px; line-height: 1.6; letter-spacing: 0.06em; }
+.cd-acc b { font-size: 14px; letter-spacing: 0.08em; color: var(--rose-deep); }
 
 /* ---------- Lời cảm ơn ---------- */
 .cd-foot { text-align: center; padding: 30px 24px 96px; color: var(--muted); font-size: 14px; }
