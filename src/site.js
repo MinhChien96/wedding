@@ -52,7 +52,7 @@ const BASE = {
 export const defaultSite = () => clone(BASE);
 
 // Firebase bỏ mảng rỗng và có thể trả mảng thành object {0:…,1:…}
-const arr = (v, def) => (Array.isArray(v) ? v.filter(Boolean) : v && typeof v === 'object' ? Object.values(v) : def);
+const arr = (v, def) => (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : def).filter((x) => x && typeof x === 'object');
 
 // Gộp bản đã lưu lên bản mặc định (trường nào thiếu thì giữ mặc định)
 export function mergeSite(saved) {
@@ -63,11 +63,13 @@ export function mergeSite(saved) {
   for (const k of ['couple', 'music', 'texts', 'show']) out[k] = { ...d[k], ...(saved[k] || {}) };
   // Câu mặc định cũ (xưng "con chúng tôi") → câu chung mới
   if (out.texts.lead === 'Trân trọng báo tin lễ thành hôn của con chúng tôi') out.texts.lead = d.texts.lead;
-  for (const k of ['cover', 'saveDate', 'thanks']) if (saved[k]) out[k] = { ...pic(), ...saved[k] };
+  // Ảnh: src phải là chuỗi, x/y/z là số (dữ liệu lạ → bỏ ảnh đó chứ không làm hỏng thiệp)
+  const photo = (p) => ({ ...pic(), ...(p && typeof p === 'object' ? p : {}), src: typeof p?.src === 'string' ? p.src : '' });
+  for (const k of ['cover', 'saveDate', 'thanks']) if (saved[k]) out[k] = photo(saved[k]);
   out.families = arr(saved.families, d.families).map((f, i) => ({ ...d.families[i], ...f }));
   out.events = arr(saved.events, d.events).map((e) => ({ side: 'all', kind: 'le', name: '', start: out.at, end: '', place: '', address: '', mapUrl: '', ...e }));
   out.gifts = arr(saved.gifts, d.gifts).map((g, i) => ({ side: d.gifts[i]?.side || 'trai', who: '', bank: '', bankId: '', account: '', owner: '', ...g }));
-  if ('album' in saved) out.album = arr(saved.album, []).map((p) => ({ ...pic(), big: false, ...p }));
+  if ('album' in saved) out.album = arr(saved.album, []).map((p) => ({ ...photo(p), big: !!p?.big })).filter((p) => p.src);
   return out;
 }
 
@@ -95,7 +97,7 @@ export async function loadSite() {
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
   if (new URLSearchParams(location.search).has('draft')) {
     const d = read(DRAFT_KEY);
-    if (d) return mergeSite(d);
+    if (d) { try { return mergeSite(d); } catch { /* bản xem thử lỗi → đọc bản thật */ } }
   }
   let saved = null;
   try {
@@ -105,7 +107,8 @@ export async function loadSite() {
       try { localStorage.setItem('wedding-site', JSON.stringify(saved)); } catch { /* bỏ qua */ }
     } else saved = read('wedding-site');
   } catch { saved = read('wedding-site'); }
-  return mergeSite(saved);
+  // Nội dung đã lưu bị lạ không gộp được → dùng nội dung mặc định, không để thiệp trắng
+  try { return mergeSite(saved); } catch (e) { console.error('[thiệp] nội dung đã lưu lỗi:', e); return mergeSite(null); }
 }
 
 // ---------- Ảnh ----------
@@ -113,7 +116,7 @@ export async function loadSite() {
 const builtinThumb = (src) => BUILTIN.find((p) => p.src === src)?.thumb || src;
 const mediaCache = new Map();
 export function mediaUrl(src, kind = 'f') {
-  if (!src) return Promise.resolve('');
+  if (!src || typeof src !== 'string') return Promise.resolve('');
   if (!src.startsWith('fb:')) return Promise.resolve(kind === 't' ? builtinThumb(src) : src);
   const key = `${src}|${kind}`;
   // Chạy thử trên máy (?mock): ảnh nằm trong dữ liệu giả ở localStorage
@@ -129,7 +132,7 @@ export function mediaUrl(src, kind = 'f') {
 // Ảnh vừa tải lên: nhớ luôn, khỏi tải lại
 export const rememberMedia = (src, kind, url) => mediaCache.set(`${src}|${kind}`, Promise.resolve(url));
 // Ảnh có sẵn thì biết đường dẫn ngay (không phải chờ)
-export const directUrl = (src, kind = 'f') => (src && !src.startsWith('fb:') ? (kind === 't' ? builtinThumb(src) : src) : '');
+export const directUrl = (src, kind = 'f') => (typeof src === 'string' && src && !src.startsWith('fb:') ? (kind === 't' ? builtinThumb(src) : src) : '');
 
 // Kiểu CSS cho điểm lấy nét + độ phóng (dùng "scale" riêng để không đè hiệu ứng transform có sẵn)
 export function posStyle(p) {

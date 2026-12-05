@@ -5,6 +5,7 @@ import { Component, useCallback, useEffect, useRef, useState } from 'react';
 import './admin.css';
 import { backend, authMessage, dbMessage } from './db.js';
 import { SITE_PATH, mergeSite, saveDraft, coupleOf } from '../site.js';
+import { Boundary } from '../safe.jsx';
 import RsvpTab from './RsvpTab.jsx';
 import ContentTab from './ContentTab.jsx';
 import PhotosTab from './PhotosTab.jsx';
@@ -157,10 +158,13 @@ function Shell({ api }) {
       </nav>
       {loadErr && <p className="ad-warn">⚠️ {loadErr}</p>}
       <main className="ad-main">
+        {/* Một tab lỗi thì chỉ tab đó báo lỗi, các tab khác và nút Lưu vẫn dùng được */}
+        <Boundary resetKey={tab} fallback={(err) => <p className="ad-warn">⚠️ Phần này gặp lỗi: {String(err?.message || err)}. Thử chuyển tab khác hoặc tải lại trang.</p>}>
         {tab === 'rsvp' && <RsvpTab api={api} rows={rsvp} toast={toast} />}
         {tab === 'content' && <ContentTab {...tabProps} />}
         {tab === 'photos' && <PhotosTab {...tabProps} />}
         {tab === 'guests' && <GuestsTab api={api} site={saved} rsvp={rsvp || []} toast={toast} />}
+        </Boundary>
       </main>
       {(tab === 'content' || tab === 'photos' || dirty) && (
         <div className={`ad-savebar${dirty ? ' dirty' : ''}`}>

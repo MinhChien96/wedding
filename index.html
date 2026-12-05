@@ -32,6 +32,32 @@
   </head>
   <body>
     <div id="card"></div>
+    <!-- Màn hình chờ có sẵn (hiện ngay cả khi code chưa tải xong) + màn hình báo lỗi khi code không chạy được.
+         Viết bằng JavaScript đời cũ để máy nào cũng chạy, kể cả khi phần thiệp chính không chạy nổi. -->
+    <div id="wd-boot" style="position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#f3e6eb;color:#8a6a7a;font:15px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;padding:24px">
+      <div style="font-size:46px">💌</div>
+      <p id="wd-msg" style="margin:0">Đang mở thiệp mời…</p>
+      <button id="wd-btn" onclick="location.reload()" style="display:none;margin-top:8px;padding:12px 26px;border:0;border-radius:999px;background:#c75b7a;color:#fff;font:600 15px sans-serif">Tải lại trang</button>
+      <small id="wd-detail" style="opacity:.6;max-width:320px;word-break:break-word"></small>
+    </div>
+    <script>
+      (function () {
+        var done = false;
+        function el(id) { return document.getElementById(id); }
+        window.__weddingBooted = function () { done = true; var b = el('wd-boot'); if (b && b.parentNode) b.parentNode.removeChild(b); };
+        window.__weddingFatal = function (detail) {
+          if (done) return;
+          var b = el('wd-boot'); if (!b) return;
+          el('wd-msg').innerHTML = 'Thiệp chưa mở được.<br>Bạn kiểm tra mạng rồi bấm tải lại giúp mình nhé.';
+          el('wd-btn').style.display = 'inline-block';
+          if (detail) el('wd-detail').textContent = String(detail).slice(0, 160);
+        };
+        // Lỗi trước khi thiệp hiện (máy quá cũ không chạy được code, mất mạng giữa chừng…)
+        window.addEventListener('error', function (e) { if (!done && e && e.message) setTimeout(function () { if (!done) window.__weddingFatal(e.message); }, 3000); });
+        // Quá lâu chưa hiện thiệp → cho nút tải lại (thiệp vẫn tự hiện nếu tải xong sau đó)
+        setTimeout(function () { if (!done) window.__weddingFatal(''); }, 15000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

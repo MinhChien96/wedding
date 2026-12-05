@@ -9,6 +9,7 @@ import Photo, { useMedia } from './Photo.jsx';
 import Album from './Album.jsx';
 import Rsvp from './Rsvp.jsx';
 import Gift from './Gift.jsx';
+import { Boundary, Safe } from '../safe.jsx';
 
 const dl = (s) => ({ '--d': `${+s.toFixed(2)}s` });
 const lunarOf = (p) => lunarText(p.Y, p.M, p.D);
@@ -147,10 +148,10 @@ export default function Card({ site, guest }) {
     <div ref={rootRef} className={`cd-root${opened ? ' go' : ''}`} onClick={onClick} onPointerDown={onPointerDown}>
       <div className="cd-frame">
         <main className="cd" id="cdScroll" ref={scrollerRef}>
-          <Cover S={S} names={names} main={main} mainEv={mainEv} guest={guest} dateDots={dateDots} T={T} running={opened}
-            onHint={() => { if (!musicTouched.current) music.set(true); goTo('cdInvite'); }} />
+          <Safe><Cover S={S} names={names} main={main} mainEv={mainEv} guest={guest} dateDots={dateDots} T={T} running={opened}
+            onHint={() => { if (!musicTouched.current) music.set(true); goTo('cdInvite'); }} /></Safe>
 
-          <section className="cd-sec cd-invite" id="cdInvite">
+          <Safe><section className="cd-sec cd-invite" id="cdInvite">
             <div className="cd-hy" data-a="stamp">囍</div>
             <div className="cd-families">
               {families.map((f, i) => (
@@ -183,19 +184,19 @@ export default function Card({ site, guest }) {
                 <b>{couple}</b>
               </div>
             )}
-          </section>
+          </section></Safe>
 
-          {show.std && S.saveDate.src && <SaveDate S={S} main={main} events={events} imgRef={stdRef} />}
+          <Safe>{show.std && S.saveDate.src && <SaveDate S={S} main={main} events={events} imgRef={stdRef} />}</Safe>
 
-          {show.count && (
+          <Safe>{show.count && (
             <section className="cd-sec cd-count-sec" id="cdCount">
               <p className="cd-label" data-a="up">Đếm ngược tới ngày vui</p>
               <Countdown at={mainAt} />
               <p className="cd-count-date" data-a="up">{mainEv ? mainEv.name : 'Ngày cưới'} · {main.dow}, {pad(main.D)}.{pad(main.M)}.{main.Y}</p>
             </section>
-          )}
+          )}</Safe>
 
-          {show.events && (
+          <Safe>{show.events && (
             <section className="cd-sec" id="cdEvents">
               <Head t="Lịch trình ngày cưới" />
               <div className="cd-evs">
@@ -221,38 +222,38 @@ export default function Card({ site, guest }) {
                 })}
               </div>
             </section>
-          )}
+          )}</Safe>
 
-          {show.album && S.album.length > 0 && (
+          <Safe>{show.album && S.album.length > 0 && (
             <section className="cd-sec" id="cdAlbum">
               <Head t="Album hình cưới" />
               <Album album={S.album} verse={S.verse} />
             </section>
-          )}
+          )}</Safe>
 
-          {show.rsvp && (
+          <Safe>{show.rsvp && (
             <section className="cd-sec" id="cdRsvp">
               <Head t="Xác nhận tham dự" />
               <p className="cd-note" data-a="up">{T.rsvp}</p>
               <RsvpCta onOpen={() => askRsvp('')} />
             </section>
-          )}
+          )}</Safe>
 
-          {show.gift && gifts.length > 0 && (
+          <Safe>{show.gift && gifts.length > 0 && (
             <section className="cd-sec" id="cdGift">
               <Head t="Hộp mừng cưới" />
               <p className="cd-note" data-a="up">{T.gift}</p>
               <div data-a="up"><button className="cd-btn primary cd-gift-btn" onClick={() => askGift('')}><span>🎁</span> Mở hộp mừng cưới</button></div>
             </section>
-          )}
+          )}</Safe>
 
-          <footer className="cd-foot">
+          <Safe><footer className="cd-foot">
             {S.thanks.src && <div className="cd-foot-photo" data-a="zoom"><Photo p={S.thanks} loading="lazy" alt={`Ảnh cưới ${couple}`} /></div>}
             <p className="cd-foot-k" data-a="up">{T.thanksK}</p>
             <p className="script" data-a="write">{T.thanks}</p>
             <p data-a="up">{names[0].name} & {names[1].name} · {dateOf(S)}</p>
             <button className="cd-btn" id="cdShare" data-a="up" onClick={share}>📤 Gửi thiệp cho bạn bè</button>
-          </footer>
+          </footer></Safe>
         </main>
 
         <button className={`cd-fab cd-music${musicOn ? ' on' : ''}`} aria-label="Bật/tắt nhạc" onClick={toggleMusic}>
@@ -260,18 +261,19 @@ export default function Card({ site, guest }) {
         </button>
         <button className={`cd-fab cd-up${showUp ? ' show' : ''}`} aria-label="Lên đầu trang"
           onClick={() => scrollerRef.current.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' })}>↑</button>
-        {rsvpOpen && (
+        <Safe>{rsvpOpen && (
           <Sheet title="Xác nhận tham dự" note={T.rsvp} onClose={() => setRsvpOpen(false)}>
             <Rsvp guest={guest} side={rsvpSide} host={rootRef} onClose={() => setRsvpOpen(false)} />
           </Sheet>
-        )}
-        {giftOpen && (
+        )}</Safe>
+        <Safe>{giftOpen && (
           <Sheet title="Hộp mừng cưới" note={T.gift} onClose={() => setGiftOpen(false)}>
             <Gift gifts={gifts} side={giftSide} couple={couple} />
           </Sheet>
-        )}
-        {S.music.title && <NowPlaying on={musicOn} title={S.music.title} />}
-        {envState !== 'gone' && <Envelope state={envState} guest={guest} names={names} dateDots={dateDots} T={T} onOpen={openEnvelope} />}
+        )}</Safe>
+        <Safe>{S.music.title && <NowPlaying on={musicOn} title={S.music.title} />}</Safe>
+        {/* Bì thư lỗi → bỏ qua bì thư, mở thẳng thiệp */}
+        <Boundary onError={() => { setEnvState('gone'); setOpened(true); }}>{envState !== 'gone' && <Envelope state={envState} guest={guest} names={names} dateDots={dateDots} T={T} onOpen={openEnvelope} />}</Boundary>
       </div>
     </div>
   );

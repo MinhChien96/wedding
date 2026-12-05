@@ -38,5 +38,6 @@ function weddingMeta() {
 export default defineConfig({
   plugins: [react(), weddingMeta()],
   server: { port: 5173 },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
+  // Chạy được cả trên iPhone / Android đời cũ (Safari 13+, Chrome 80+) – bản quá mới làm máy cũ trắng trang
+  build: { target: ['es2019', 'safari13', 'chrome80'], chunkSizeWarningLimit: 1200 },
 });
