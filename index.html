@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" translate="no">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>%PAGE_TITLE%</title>
     <meta name="description" content="%PAGE_DESC%" />
     <meta name="theme-color" content="#c75b7a" />
+    <!-- Không cho trình duyệt tự dịch trang: Google Dịch sửa chữ trên trang làm React gỡ cả giao diện → trang trắng -->
+    <meta name="google" content="notranslate" />
     <!-- Ảnh & chữ hiện khi gửi link qua Zalo / Messenger / Facebook – các %...% được điền từ src/config.js lúc build (vite.config.js) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="vi_VN" />
@@ -56,6 +58,53 @@
         window.addEventListener('error', function (e) { if (!done && e && e.message) setTimeout(function () { if (!done) window.__weddingFatal(e.message); }, 3000); });
         // Quá lâu chưa hiện thiệp → cho nút tải lại (thiệp vẫn tự hiện nếu tải xong sau đó)
         setTimeout(function () { if (!done) window.__weddingFatal(''); }, 15000);
+
+        // ---- Bộ phát hiện trang trắng (sau khi đã mở): trang không còn chữ nào quá 6 giây → báo lỗi + cách gỡ ----
+        var errs = [];
+        function note(m) { m = String(m || '').slice(0, 200); if (m && errs.indexOf(m) < 0) { errs.push(m); if (errs.length > 5) errs.shift(); } }
+        window.addEventListener('error', function (e) { note(e && (e.message || (e.error && e.error.message))); });
+        window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; note(r && (r.message || r)); });
+        var ce = console.error;
+        console.error = function () { try { var a = arguments[0]; note(a && a.message ? a.message : a); } catch (x) {} return ce.apply(console, arguments); };
+        function wipe() {
+          try { localStorage.clear(); } catch (x) {}
+          try { sessionStorage.clear(); } catch (x) {}
+          var left = 0;
+          function go() { location.reload(); }
+          try {
+            if (window.indexedDB) {
+              ['firebaseLocalStorageDb', 'firebase-heartbeat-database'].forEach(function (n) {
+                left++;
+                var r = indexedDB.deleteDatabase(n);
+                r.onsuccess = r.onerror = r.onblocked = function () { if (--left === 0) go(); };
+              });
+            }
+          } catch (x) {}
+          if (!left) go(); else setTimeout(go, 1500);
+        }
+        window.__weddingWipe = wipe;
+        var blank = 0, shown = false;
+        setInterval(function () {
+          if (!done || shown) return;
+          var c = el('card');
+          var empty = !c || !(c.innerText || '').replace(/\s/g, '');
+          blank = empty ? blank + 1 : 0;
+          if (blank < 3) return;
+          shown = true;
+          var d = document.createElement('div');
+          d.setAttribute('style', 'position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:1001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:#f3e6eb;color:#6d4f5e;font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;text-align:center');
+          d.innerHTML = '<div style="font-size:42px">😥</div><p style="margin:0;font-weight:600">Trang không hiển thị được</p>'
+            + '<p style="margin:0;max-width:340px">Bạn thử tải lại. Nếu vẫn trắng: bấm “Xoá dữ liệu lưu trên máy” (sẽ phải đăng nhập lại nếu là trang quản trị), hoặc tắt tiện ích dịch trang của trình duyệt.</p>'
+            + '<button onclick="location.reload()" style="margin-top:6px;padding:12px 26px;border:0;border-radius:999px;background:#c75b7a;color:#fff;font:600 15px sans-serif">Tải lại trang</button>'
+            + '<button onclick="window.__weddingWipe()" style="padding:10px 20px;border:1px solid #c75b7a;border-radius:999px;background:#fff;color:#c75b7a;font:600 14px sans-serif">Xoá dữ liệu lưu trên máy &amp; tải lại</button>';
+          if (errs.length) {
+            var pre = document.createElement('small');
+            pre.setAttribute('style', 'margin-top:8px;max-width:360px;opacity:.7;word-break:break-word;white-space:pre-wrap;text-align:left');
+            pre.textContent = 'Lỗi: ' + errs.join('\n');
+            d.appendChild(pre);
+          }
+          document.body.appendChild(d);
+        }, 2000);
       })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
