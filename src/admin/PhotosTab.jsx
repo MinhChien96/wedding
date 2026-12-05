@@ -178,52 +178,99 @@ function Picker({ library, multi, onPick, onClose, onUpload }) {
   );
 }
 
-// Kéo ảnh để chọn phần hiện trong khung, thanh trượt để phóng to
+// Chỉnh vị trí kiểu "cắt ảnh": hiện cả ảnh, kéo khung sáng tới phần muốn hiện trên thiệp, phóng to thì khung nhỏ lại.
+// Quy đổi: khung rộng fw (tỉ lệ so với ảnh) = fw0 / z, mép trái = x% × (1 − fw) – khớp đúng object-position + scale trên thiệp.
+function cropOf(p, ia, ratio) {
+  const z = Math.max(1, p.z || 1);
+  const fw = (ia > ratio ? ratio / ia : 1) / z;
+  const fh = (ia > ratio ? 1 : ia / ratio) / z;
+  return { fw, fh, left: ((p.x ?? 50) / 100) * (1 - fw), top: ((p.y ?? 50) / 100) * (1 - fh) };
+}
+const r1 = (v) => Math.round(v * 10) / 10;
+const toPct = (pos, size, old) => (1 - size > 1e-4 ? r1(Math.min(1, Math.max(0, pos / (1 - size))) * 100) : old);
+
 function PosEditor({ p, ratio, shape, onChange, onClose }) {
-  const box = useRef(null);
-  const img = useRef(null);
+  const wrap = useRef(null);
   const drag = useRef(null);
+  const [ia, setIa] = useState(0); // tỉ lệ rộng / cao của ảnh
+  const url = useMedia(p.src, 'f');
+  const c = ia ? cropOf(p, ia, ratio) : null;
+  const pRef = useRef(p);
+  pRef.current = p;
+
   const down = (e) => {
+    if (!c) return;
     e.preventDefault();
-    box.current.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, y: e.clientY, p0: { ...p } };
+    wrap.current.setPointerCapture(e.pointerId);
+    const r = wrap.current.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width;
+    const fy = (e.clientY - r.top) / r.height;
+    // Bấm ra ngoài khung → khung nhảy tới chỗ bấm rồi kéo tiếp
+    const inside = fx >= c.left && fx <= c.left + c.fw && fy >= c.top && fy <= c.top + c.fh;
+    const start = inside ? c : { ...c, left: fx - c.fw / 2, top: fy - c.fh / 2 };
+    drag.current = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, c: start };
+    if (!inside) apply(start, 0, 0);
+  };
+  const apply = (s, dx, dy) => {
+    const left = Math.min(1 - s.fw, Math.max(0, s.left + dx));
+    const top = Math.min(1 - s.fh, Math.max(0, s.top + dy));
+    const cur = pRef.current;
+    onChange({ ...cur, x: toPct(left, s.fw, cur.x ?? 50), y: toPct(top, s.fh, cur.y ?? 50) });
   };
   const move = (e) => {
     const d = drag.current;
-    if (!d) return;
-    const W = box.current.clientWidth;
-    const H = box.current.clientHeight;
-    const w = img.current?.naturalWidth || W;
-    const h = img.current?.naturalHeight || H;
-    const s = Math.max(W / w, H / h);
-    const z = d.p0.z || 1;
-    // Phần ảnh thừa ra ngoài khung (cả phần phóng to) quyết định kéo 1px thì lệch bao nhiêu %;
-    // chiều nào ảnh vừa khít (không thừa) thì kéo chiều đó không đổi gì
-    const ox = w * s * z - W;
-    const oy = h * s * z - H;
-    const cl = (v) => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
-    onChange({
-      ...p,
-      x: ox > 2 ? cl(d.p0.x - ((e.clientX - d.x) / ox) * 100) : d.p0.x,
-      y: oy > 2 ? cl(d.p0.y - ((e.clientY - d.y) / oy) * 100) : d.p0.y,
-    });
+    if (d) apply(d.c, (e.clientX - d.x) / d.w, (e.clientY - d.y) / d.h);
   };
   const up = () => { drag.current = null; };
-  const url = useMedia(p.src, 'f');
+  // Phóng to / thu nhỏ quanh tâm khung đang chọn
+  const zoomTo = (z) => {
+    if (!c) return;
+    const nz = Math.min(3, Math.max(1, Math.round(z * 100) / 100));
+    const cx = c.left + c.fw / 2;
+    const cy = c.top + c.fh / 2;
+    const n = cropOf({ ...p, z: nz }, ia, ratio);
+    const left = Math.min(1 - n.fw, Math.max(0, cx - n.fw / 2));
+    const top = Math.min(1 - n.fh, Math.max(0, cy - n.fh / 2));
+    onChange({ ...p, z: nz, x: toPct(left, n.fw, p.x ?? 50), y: toPct(top, n.fh, p.y ?? 50) });
+  };
+  const wheel = (e) => { zoomTo((p.z || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
+  useEffect(() => {
+    const el = wrap.current;
+    const stop = (e) => e.preventDefault();
+    el?.addEventListener('wheel', stop, { passive: false });
+    return () => el?.removeEventListener('wheel', stop);
+  }, [url]);
+  const z = p.z || 1;
+  const radius = shape === 'arch' ? `50% 50% 6px 6px / ${50 * ratio}% ${50 * ratio}% 6px 6px` : '8px';
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} wide>
       <h3 className="ad-modal-t">Chỉnh vị trí ảnh</h3>
-      <p className="ad-muted small">Kéo ảnh để chọn phần hiện trong khung</p>
-      <div ref={box} className={`ad-frame ad-pos ${shape || ''}`} style={{ aspectRatio: ratio }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        {url && <img ref={img} src={url} alt="" draggable={false} style={posStyle(p)} />}
-        <i className="ad-pos-grid" />
+      <p className="ad-muted small">Kéo <b>khung sáng</b> tới phần ảnh muốn hiện trên thiệp (bấm vào đâu khung nhảy tới đó). Lăn chuột hoặc dùng thanh dưới để phóng to.</p>
+      <div className="ad-crop-row">
+        <div className="ad-crop-stage">
+          <div ref={wrap} className="ad-crop" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}>
+            {url && <img src={url} alt="" draggable={false} onLoad={(e) => setIa(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />}
+            {c && (
+              <div className="ad-crop-box" style={{ left: `${c.left * 100}%`, top: `${c.top * 100}%`, width: `${c.fw * 100}%`, height: `${c.fh * 100}%`, borderRadius: radius }}>
+                <i className="ad-pos-grid" />
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="ad-crop-side">
+          <span>Trên thiệp</span>
+          <div className={`ad-frame ${shape || ''}`} style={{ aspectRatio: ratio }}>{url && <img src={url} alt="" draggable={false} style={posStyle(p)} />}</div>
+        </div>
       </div>
-      <label className="ad-zoom">🔍 Phóng to
-        <input type="range" min="1" max="3" step="0.05" value={p.z || 1} onChange={(e) => onChange({ ...p, z: +e.target.value })} />
-        <b>{Math.round((p.z || 1) * 100)}%</b>
-      </label>
+      <div className="ad-zoom">
+        <button className="ad-icon" onClick={() => zoomTo(z - 0.1)} disabled={z <= 1} aria-label="Thu nhỏ">−</button>
+        <input type="range" min="1" max="3" step="0.01" value={z} onChange={(e) => zoomTo(+e.target.value)} />
+        <button className="ad-icon" onClick={() => zoomTo(z + 0.1)} disabled={z >= 3} aria-label="Phóng to">+</button>
+        <b>{Math.round(z * 100)}%</b>
+      </div>
       <div className="ad-row end">
-        <button className="ad-btn sm ghost" onClick={() => onChange({ ...p, x: 50, y: 50, z: 1 })}>Đặt lại</button>
+        <button className="ad-btn sm ghost" onClick={() => onChange({ ...p, x: 50, y: 50, z: 1 })}>Căn giữa</button>
+        <button className="ad-btn sm ghost" onClick={() => onChange({ ...p, y: 0 })}>Lấy phần trên</button>
         <button className="ad-btn sm primary" onClick={onClose}>Xong</button>
       </div>
     </Modal>
