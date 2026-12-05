@@ -382,7 +382,7 @@
 
 /* ---------- Album: lưới bento ---------- */
 .cd-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: clamp(96px, 30vw, 124px); grid-auto-flow: dense; gap: 8px; }
-.cd-ph { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: var(--blush-2); cursor: zoom-in; grid-row: span 2; }
+.cd-ph { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 20px; overflow: hidden; margin: 0; background: var(--blush-2); grid-row: span 2; -webkit-touch-callout: none; user-select: none; }
 .cd-ph.ph-land { grid-column: span 2; }
 .cd-ph.ph-xl { grid-column: span 2; grid-row: span 3; }
 .cd-ph:hover { transform: none; box-shadow: none; }
@@ -398,6 +398,7 @@
   background: rgba(255, 255, 255, 0.9); font-family: var(--script); font-size: 17px; color: var(--rose-deep); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.3);
 }
 .collage .ph-r1 { border-radius: 56px 14px 56px 14px; }
+.collage .ph-arch { border-radius: 999px 999px 16px 16px; }
 .collage .ph-r2 { border-radius: 14px 56px 14px 56px; }
 .collage .ph-wide img { object-position: 50% 32%; }
 .collage .ph-round { container-type: size; display: grid; place-items: center; background: none; box-shadow: none; overflow: visible; }
@@ -834,7 +835,6 @@
   .t-count i { font-size: 24px; margin-top: 4px; }
   .t-quote { padding: 24px; gap: 14px; }
   .t-quote i { font-size: clamp(36px, 3.4vw, 50px); }
-  #cdAllPhotos { display: flex; width: fit-content; margin: 30px auto 0; padding: 14px 40px; }
 
   /* Chuyện tình: đường thời gian ở giữa, thẻ so le hai bên */
   #cdStory { background: rgba(255, 255, 255, 0.38); }
@@ -883,7 +883,6 @@
   .cd-foot { padding: 70px var(--px) 90px; }
   .cd-foot .script { font-size: 120px; }
   .cd-foot p { font-size: 16px; }
-  .lb-stage { padding: 0 80px; }
 }
 @media (min-width: 1600px) {
   .cd-grid { grid-auto-rows: 230px; }
@@ -1019,18 +1018,3 @@ button.ad-pill:hover { transform: none; box-shadow: 0 0 0 2px rgba(212, 101, 139
   .ad-g { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .ad-g-act { grid-column: 1 / -1; justify-content: flex-start; }
 }
-
-/* ---------- Xem ảnh toàn màn hình ---------- */
-#lightbox { position: fixed; inset: 0; z-index: 400; background: rgba(16, 10, 18, 0.94); display: flex; flex-direction: column; color: #fff; user-select: none; }
-.lb-top { display: flex; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px 8px; }
-.lb-count { flex: 1; font-size: 14px; opacity: 0.8; }
-.lb-x, .lb-dl { width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); border: none; color: #fff; font-size: 17px; display: grid; place-items: center; text-decoration: none; padding: 0; }
-.lb-stage { flex: 1; display: grid; place-items: center; min-height: 0; touch-action: none; padding: 0 8px; }
-.lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; opacity: 0; transition: opacity 0.35s; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
-.lb-stage img.in { opacity: 1; }
-.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 64px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); border: none; color: #fff; font-size: 34px; padding: 0; }
-.lb-nav:hover { transform: translateY(-50%); background: rgba(255, 255, 255, 0.2); }
-.lb-nav.prev { left: 12px; }
-.lb-nav.next { right: 12px; }
-.lb-cap { text-align: center; margin: 10px 0 max(18px, env(safe-area-inset-bottom)); font-family: var(--serif); font-style: italic; font-size: 20px; min-height: 26px; }
-@media (pointer: coarse) { .lb-nav { display: none; } }

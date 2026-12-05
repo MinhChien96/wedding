@@ -10,12 +10,13 @@ Mở link là thấy **thiệp cưới 2D** nhẹ, mở nhanh trên điện tho�
 - **Nhạc nền**: dùng chung bài YouTube với màn hình sân khấu tiệc 3D (`WEDDING.music.youtube`, âm lượng `cardVolume`), khung video được ẩn. YouTube lỗi/bị chặn thì tự dùng file `music.src` hoặc nhạc tự sinh. Nút nhạc góc trên có sóng nhạc chạy khi đang phát.
 - **Giao diện tông hồng nhẹ**: nền "cực quang" hồng – đào – tím nhạt trôi chậm có hạt giấy, các phần là thẻ kính trắng bo tròn, tiêu đề serif nghiêng lớn kèm nhãn đánh số (01 · Đếm ngược…), dải chữ chạy nghiêng "Save the date ✦ …".
 - **Bìa thiệp**: ảnh cưới trong khung vòm (tự đổi ảnh kiểu Ken Burns), huy hiệu chữ chạy vòng tròn, monogram chữ cái đầu tên, tên viết tay hiện dần, ảnh phóng nhẹ + chữ trôi khi cuộn, cánh hoa rơi khắp thiệp.
-- **Hiệu ứng**: tiêu đề hiện từng chữ, từng phần hiện dần khi cuộn (trượt, phóng, mờ → rõ), ô đếm ngược có vòng tiến độ và số lật, lịch trình dạng vé có khấc, album lưới bento với ảnh kéo rèm, đường thời gian tự vẽ, tường lời chúc chạy ngang 2 hàng, thẻ ngân hàng mừng cưới nghiêng 3D theo chuột, nút chọn có viên trượt, thanh điều hướng có viên chỉ báo trượt, nút hút theo con trỏ (máy tính), gợn sóng khi bấm, chạm chỗ trống nảy trái tim. Tự tắt khi máy bật "Giảm chuyển động".
-- **Responsive**: điện thoại nhỏ (320px), điện thoại xoay ngang, máy tính bảng (2 cột lịch trình, 3 cột album) và máy tính có bố cục website riêng: thanh menu trên cùng (kính mờ khi cuộn), phần mở đầu chia đôi (tên lớn bên trái, ảnh vòm + polaroid bên phải), thiệp mời kiểu truyền thống nhà trai trái – nhà gái phải, vé lịch trình xếp hàng ngang + khối địa điểm có bản đồ lớn, album bento 4 cột, chuyện tình dạng đường thời gian so le, xác nhận tham dự / mừng cưới / tiệc 3D chia hai cột.
+- **Hiệu ứng**: tiêu đề hiện từng chữ, từng phần hiện dần khi cuộn (trượt, phóng, mờ → rõ), ô đếm ngược có vòng tiến độ và số lật, lịch trình dạng vé có khấc, album ghép với ảnh kéo rèm, đường thời gian tự vẽ, tường lời chúc chạy ngang 2 hàng, thẻ ngân hàng mừng cưới nghiêng 3D theo chuột, nút chọn có viên trượt, thanh điều hướng có viên chỉ báo trượt, nút hút theo con trỏ (máy tính), gợn sóng khi bấm, chạm chỗ trống nảy trái tim. Tự tắt khi máy bật "Giảm chuyển động".
+- **Responsive**: điện thoại nhỏ (320px), điện thoại xoay ngang, máy tính bảng (2 cột lịch trình, album ghép 6 cột) và máy tính có bố cục website riêng: thanh menu trên cùng (kính mờ khi cuộn), phần mở đầu chia đôi (tên lớn bên trái, ảnh vòm + polaroid bên phải), thiệp mời kiểu truyền thống nhà trai trái – nhà gái phải, vé lịch trình xếp hàng ngang + khối địa điểm có bản đồ lớn, album ghép 12 cột ảnh trôi lệch khi cuộn, chuyện tình dạng đường thời gian so le, xác nhận tham dự / mừng cưới / tiệc 3D chia hai cột.
 - **Lời mời**: chữ Hỷ, câu trích dẫn, thông tin bố mẹ hai họ, tên khách được mời, ngày giờ cả âm lịch.
 - **Đếm ngược** tới giờ cưới.
 - **Lịch trình**: Lễ Vu Quy / Lễ Thành Hôn / Tiệc cưới (giờ, địa điểm) với nút 🧭 Chỉ đường (Google Maps), 📅 thêm vào Google Lịch, 🍎 lịch iPhone (.ics), bản đồ nhúng.
-- **Album ảnh cưới**: lưới ảnh, chạm để xem toàn màn hình, vuốt chuyển ảnh, tải ảnh.
+- **Album ảnh cưới**: ảnh ghép kiểu tạp chí (to nhỏ xen kẽ, vòm, tròn, polaroid nghiêng; bố cục trong `COLLAGE` ở `src/invite.js`). Chỉ để ngắm: không mở ảnh lớn, không có nút tải.
+- **Thêm ảnh**: chạy lại `npm run album` (xem dưới), rồi xếp ảnh mới vào bảng `COLLAGE`. Lệnh giữ nguyên `public/og.jpg` đang có (thêm `--og` nếu muốn tạo lại từ ảnh).
 - **Chuyện tình yêu**: các mốc thời gian (`STORY` trong `src/config.js`).
 - **Xác nhận tham dự (RSVP)**: có đến không, mấy người, khách nhà trai/nhà gái, lời nhắn. Lưu ở Firebase `wedding/rsvp`.
 - **Lời chúc**: gửi từ thiệp, dùng chung sổ lưu bút với tiệc 3D.
@@ -30,8 +31,8 @@ Mở link là thấy **thiệp cưới 2D** nhẹ, mở nhanh trên điện tho�
   - Mẫu tin nhắn gửi kèm sửa được, có các ô tự điền `{loi_moi}`, `{ten}`, `{ngay}`, `{dia_diem}`, `{link}`…
   - Link quản lý có dạng `?admin=<khoá>`: khoá chính là "mật khẩu" của sổ khách mời, tự tạo lần đầu mở `?admin`. Lưu link này để mở trên máy khác, **đừng gửi cho khách**.
   - Các tab Xác nhận (thống kê theo bên, tải CSV) và Lời chúc như trước.
-- **Ảnh xem trước khi gửi link** qua Zalo / Messenger / Facebook (`og:image` = `public/og.jpg`).
-- **Ảnh cưới trong tiệc 3D**: 6 giá vẽ trưng ảnh hai bên lối vào ở Cổng đón khách, tự đổi ảnh; bấm vào khung (hoặc lại gần → "🖼️ Xem album ảnh cưới") để xem ảnh lớn.
+- **Ảnh xem trước khi gửi link** qua Zalo / Messenger / Facebook (`og:image` = `public/og.jpg`, 1200×630: 3 ảnh cưới + khung tên ở giữa, cắt vuông vẫn thấy tên và mặt cô dâu chú rể). Đường dẫn ảnh kèm `?v=<mã>` tự đổi theo nội dung ảnh nên đổi ảnh là Messenger/Zalo lấy ảnh mới. Link riêng của khách có tiêu đề, mô tả (giờ + nơi tiệc của bên mời) và `og:url` riêng (`middleware.js`). Biểu tượng trang: `public/favicon.png`, `icon-192.png`, `apple-touch-icon.png` (chữ lồng C&X).
+- **Ảnh cưới trong tiệc 3D**: 6 giá vẽ trưng ảnh hai bên lối vào ở Cổng đón khách, tự đổi ảnh (chỉ để ngắm, không mở ảnh lớn).
 - Vào thẳng tiệc 3D, bỏ qua thiệp: thêm `?3d` vào link.
 
 ### Thêm ảnh cưới thật
@@ -44,7 +45,7 @@ npm run album -- ~/Pictures/anh-cuoi --cover "05 - Bien.jpg"   # chọn ảnh l�
 
 Chọn ảnh cho từng vị trí trên thiệp trong `INVITE.photos` (`src/config.js`): `cover` (ảnh trong khung vòm ở bìa), `polaroid`, `saveDate` (dải "Save the Date" tràn màn hình kèm lịch tháng), `duo` (cặp ảnh xen giữa kèm câu thơ), `thanks` (ảnh ở lời cảm ơn). Ngày âm lịch của từng lễ tự tính từ ngày dương (`src/lunar.js`).
 
-Script thu nhỏ ảnh (WebP 1600px + ảnh nhỏ 640px) vào `public/album/`, tạo `src/album.json` và `public/og.jpg` (1200×630). Ảnh xếp theo tên file; tên kiểu `03 - Dạo phố cổ.jpg` thành chú thích "Dạo phố cổ". Ảnh bìa thiệp: `INVITE.cover` trong `src/config.js` (để trống = ảnh đầu tiên). Chưa có ảnh thật thì thiệp hiện ảnh mẫu vẽ bằng canvas.
+Script thu nhỏ ảnh (WebP 1600px + ảnh nhỏ 640px) vào `public/album/`, tạo `src/album.json` và `public/og.jpg` (1200×630, chỉ khi chưa có hoặc chạy kèm `--og`). Ảnh xếp theo tên file; tên kiểu `03 - Dạo phố cổ.jpg` thành chú thích "Dạo phố cổ". Ảnh bìa thiệp: `INVITE.cover` trong `src/config.js` (để trống = ảnh đầu tiên). Chưa có ảnh thật thì thiệp hiện ảnh mẫu vẽ bằng canvas.
 
 ## Tính năng tiệc 3D
 

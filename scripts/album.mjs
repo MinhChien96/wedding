@@ -1,9 +1,10 @@
-// Thu nhỏ ảnh cưới cho web: node scripts/album.mjs <thư-mục-ảnh-gốc> [--cover tên-ảnh.jpg]
+// Thu nhỏ ảnh cưới cho web: node scripts/album.mjs <thư-mục-ảnh-gốc> [--og] [--cover tên-ảnh.jpg]
 //  → public/album/NN.webp (cạnh dài 1600px), public/album/thumb/NN.webp (640px),
-//    public/og.jpg (1200×630, ảnh hiện khi gửi link qua Zalo/Messenger) và src/album.json.
+//    src/album.json, và public/og.jpg (1200×630, ảnh hiện khi gửi link) nếu chưa có hoặc có --og.
 // Chú thích ảnh: đặt tên file kiểu "03 - Dạo phố cổ.jpg" → chú thích "Dạo phố cổ". Ảnh xếp theo tên file.
 // Cần sharp: npm i -D sharp (hoặc yarn add -D sharp)
 import { readdir, mkdir, writeFile, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { join, extname, basename, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -40,9 +41,13 @@ for (const [i, f] of files.entries()) {
   console.log(`✔ ${f} → ${id}.webp (${big.width}×${big.height}, ${Math.round(big.size / 1024)} KB)`);
 }
 
-const cover = list.find((p) => p.file === coverArg) || list.find((p) => p.w >= p.h) || list[0];
-await sharp(join(src, cover.file)).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 84, mozjpeg: true }).toFile(join(root, 'public/og.jpg'));
-console.log(`✔ Ảnh xem trước khi gửi link: public/og.jpg (từ ${cover.file})`);
+// Ảnh xem trước khi gửi link: chỉ tạo khi chưa có (hoặc chạy kèm --og / --cover) để không đè ảnh đã thiết kế riêng
+const ogPath = join(root, 'public/og.jpg');
+if (!existsSync(ogPath) || args.includes('--og') || coverArg) {
+  const cover = list.find((p) => p.file === coverArg) || list.find((p) => p.w >= p.h) || list[0];
+  await sharp(join(src, cover.file)).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 84, mozjpeg: true }).toFile(ogPath);
+  console.log(`✔ Ảnh xem trước khi gửi link: public/og.jpg (từ ${cover.file})`);
+} else console.log('• Giữ nguyên public/og.jpg (thêm --og để tạo lại từ ảnh)');
 
 await writeFile(join(root, 'src/album.json'), `${JSON.stringify(list.map(({ file, ...p }) => p), null, 1)}\n`);
 console.log(`\nXong ${list.length} ảnh → src/album.json. Muốn đổi ảnh bìa thiệp: sửa INVITE.cover trong src/config.js (ví dụ '/album/01.webp').`);

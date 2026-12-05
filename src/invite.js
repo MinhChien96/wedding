@@ -5,7 +5,6 @@ import './style.css';
 import './card.css';
 import { WEDDING, INVITE, STORY } from './config.js';
 import { PHOTOS, ALBUM_DEMO, coverSrc } from './album.js';
-import { openLightbox } from './lightbox.js';
 import { Music } from './audio.js';
 import { YTAudio } from './ytaudio.js';
 import { ROOT, rest, deviceUid } from './fbconfig.js';
@@ -302,7 +301,6 @@ function renderCard() {
       <h2 class="cd-h" data-a="h">Khoảnh khắc</h2>
       ${ALBUM_DEMO ? '<p class="cd-note" data-a="up">Đây là ảnh mẫu – thêm ảnh cưới thật bằng <code>npm run album</code>.</p>' : ''}
       <div class="cd-grid" id="cdGrid"></div>
-      <button class="cd-btn wide" id="cdAllPhotos" data-a="up">🖼️ Xem tất cả ${PHOTOS.length} ảnh</button>
     </section>
 
     ${STORY.length ? `<section class="cd-sec" id="cdStory">
@@ -421,7 +419,6 @@ function renderCard() {
   ['#cdDock', '#cdNav'].forEach((sel) => $(sel).addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) goTo(b.dataset.go); }));
   $('#cdEnter').onclick = enter3d;
   $('#cdEnterTop').onclick = enter3d;
-  $('#cdAllPhotos').onclick = () => openLightbox(PHOTOS, 0);
   $('#cdShare').onclick = share;
   $('#cdMusic').onclick = () => { musicTouched = true; setMusic(!musicOn); };
   $('#giftToggle')?.addEventListener('click', openGift);
@@ -462,7 +459,7 @@ function renderCard() {
 
   // Chạm vào chỗ trống: nảy một trái tim nhỏ (dùng click để không bắn tim khi đang vuốt cuộn)
   card.addEventListener('click', (e) => {
-    if (reduceMotion.matches || e.target.closest('button, a, input, textarea, select, label, iframe, .cd-env, .cd-dock, #lightbox')) return;
+    if (reduceMotion.matches || e.target.closest('button, a, input, textarea, select, label, iframe, .cd-env, .cd-dock')) return;
     const h = document.createElement('i');
     h.className = 'cd-tap';
     h.textContent = ['❤', '💗', '🌸', '✨'][Math.floor(Math.random() * 4)];
@@ -677,6 +674,9 @@ const COLLAGE = [
   ['22/1/span 4/span 2', '10/10/span 6/span 3', 'ph-r1', 0.07],
   ['22/3/span 4/span 2', '15/1/span 5/span 4', 'ph-pola ph-tilt', 0.04],
   ['22/5/span 4/span 2', '16/9/span 5/span 4', 'ph-r2', 0.07],
+  ['26/1/span 6/span 4', '20/1/span 7/span 5', 'ph-r2', 0.05],
+  ['26/5/span 3/span 2', '22/6/span 6/span 3', 'ph-pola ph-tilt', 0.06],
+  ['29/5/span 3/span 2', '21/9/span 6/span 4', 'ph-arch', 0.07],
 ];
 
 let albumDone = false;
@@ -684,18 +684,17 @@ function renderAlbum() {
   if (albumDone) return;
   albumDone = true;
   const grid = $('#cdGrid');
-  const tile = (p, i, cls = '', style = '', big = false) => `<button class="cd-ph ${cls}" data-i="${i}" data-a="curtain" style="--d:${(i % 3) * 0.1}s;${style}"><img loading="lazy" src="${esc(big ? p.src : p.thumb)}" alt="${esc(p.caption || 'Ảnh cưới')}" />${p.caption ? `<span>${esc(p.caption)}</span>` : ''}</button>`;
+  const tile = (p, i, cls = '', style = '', big = false) => `<figure class="cd-ph ${cls}" data-a="curtain" style="--d:${(i % 3) * 0.1}s;${style}"><img loading="lazy" draggable="false" src="${esc(big ? p.src : p.thumb)}" alt="${esc(p.caption || 'Ảnh cưới')}" />${p.caption ? `<span>${esc(p.caption)}</span>` : ''}</figure>`;
   if (PHOTOS.length >= COLLAGE.length) {
     // Bố cục ghép kiểu tạp chí: ô to nhỏ, vòm, tròn, polaroid nghiêng, ô chữ; trên PC các ô trôi lệch nhau khi cuộn
     grid.classList.add('collage');
-    grid.innerHTML = COLLAGE.map(([m, d, cls = '', par = 0], i) => tile(PHOTOS[i], i, cls, `--gm:${m};--gd:${d}`, /ph-hero|ph-wide/.test(cls)).replace('<button', `<button data-par="${par}"`)).join('')
-      + `<div class="cd-gtxt t-count" data-a="up" data-par="0.05" style="--gm:1/5/span 2/span 2;--gd:1/6/span 3/span 3"><b>${PHOTOS.length}</b><small>khoảnh khắc</small><i class="script">của chúng mình</i></div>`
+    grid.innerHTML = COLLAGE.map(([m, d, cls = '', par = 0], i) => tile(PHOTOS[i], i, cls, `--gm:${m};--gd:${d}`, /ph-hero|ph-wide/.test(cls)).replace('<figure', `<figure data-par="${par}"`)).join('')
+      + `<div class="cd-gtxt t-count" data-a="up" data-par="0.05" style="--gm:1/5/span 2/span 2;--gd:1/6/span 3/span 3"><b>${COLLAGE.length}</b><small>khoảnh khắc</small><i class="script">của chúng mình</i></div>`
       + `<div class="cd-gtxt t-quote" data-a="up" data-par="0.05" style="--gm:20/1/span 2/span 6;--gd:16/5/span 4/span 4"><i class="script">Từ hôm nay, chung một nhà</i><small>${esc(WEDDING.groom)} ♡ ${esc(WEDDING.bride)} · ${esc(WEDDING.date)}</small></div>`;
   } else {
     grid.innerHTML = PHOTOS.slice(0, 9).map((p, i) => tile(p, i, i === 0 ? 'ph-xl' : (p.w || 4) > (p.h || 5) * 1.1 ? 'ph-land' : 'ph-port')).join('');
   }
   animate(grid);
-  $('#cdGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) openLightbox(PHOTOS, +b.dataset.i); });
 }
 
 let mapsDone = false;
