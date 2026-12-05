@@ -282,13 +282,6 @@
 .ev-cta { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .ev-cta .cd-btn { flex: 1 1 0; padding: 10px 8px; }
 
-/* ---------- Địa điểm ---------- */
-.cd-places { display: grid; gap: 12px; }
-.cd-plc { padding: 22px 18px 20px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
-.cd-plc .pl-k { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rose); }
-.cd-plc h3 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.35; text-transform: uppercase; letter-spacing: 0.03em; }
-.cd-plc .pl-ev { margin: 8px 0 14px; font-size: 12.5px; color: var(--rose-deep); font-weight: 600; }
-
 /* ---------- Nút ---------- */
 .cd-btn {
   position: relative; overflow: hidden; isolation: isolate;
@@ -331,7 +324,7 @@
 .cd-gtxt small { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
 .cd-gtxt i { font-style: normal; }
 .t-count { background: var(--grad); color: #fff; box-shadow: 0 16px 30px -18px rgba(164, 68, 106, 0.7); }
-.t-count b { font-family: var(--serif); font-weight: 600; font-size: 36px; line-height: 1; }
+.t-count b { font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1.1; margin-bottom: 6px; }
 .t-count i { font-family: var(--script); font-size: 17px; }
 .t-quote { gap: 2px; padding: 8px 12px; }
 .t-quote i { font-family: var(--script); font-size: clamp(22px, 6.6cqw, 27px); line-height: 1.35; color: var(--rose-deep); }

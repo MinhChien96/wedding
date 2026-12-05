@@ -115,14 +115,6 @@ const mainEv = (guest.side && tiecs.find((e) => e.side === guest.side)) || null;
 const myTiecs = mainEv ? [mainEv] : tiecs;
 const main = parts((mainEv?.start || INVITE.at).slice(0, 16));
 const mainAt = mainEv ? vnDate(mainEv.start.slice(0, 16)) : new Date(INVITE.at);
-// Địa điểm: gộp các lễ / tiệc tổ chức cùng một nơi
-const places = [];
-for (const e of events) {
-  const key = `${e.place}|${e.address}`;
-  const p = places.find((x) => x.key === key);
-  if (p) p.evs.push(e.name);
-  else places.push({ ...e, key, evs: [e.name] });
-}
 const PH = INVITE.photos || {};
 const gifts = (INVITE.gifts || [{ side: 'trai', who: 'Chú rể', ...WEDDING.gift }]).filter((g) => g.account)
   .sort((a, b) => (b.side === guest.side) - (a.side === guest.side));
@@ -244,17 +236,6 @@ function renderCard() {
         </article>`;
       }).join('')}
       </div>
-    </section>
-
-    <section class="cd-sec" id="cdPlaces">
-      ${head('Địa điểm tổ chức')}
-      <div class="cd-places">${places.map((v) => `<div class="cd-plc" data-a="up">
-        ${v.side !== 'all' ? `<p class="pl-k">${esc(SIDES[v.side] || '')}</p>` : ''}
-        <h3>${esc(v.place)}</h3>
-        ${v.address ? `<p class="cd-addr">${esc(v.address)}</p>` : ''}
-        <p class="pl-ev">${v.evs.map(esc).join(' · ')}</p>
-        <a class="cd-btn" target="_blank" rel="noopener" href="${esc(dirUrl(v))}">🧭 Xem chỉ đường</a>
-      </div>`).join('')}</div>
     </section>
 
     <section class="cd-sec" id="cdAlbum">

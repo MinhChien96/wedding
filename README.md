@@ -14,7 +14,7 @@ Mở link là thấy **thiệp cưới 2D** nhẹ, mở nhanh trên điện tho�
 - **Nút nổi**: bật/tắt nhạc (góc trái dưới), lên đầu trang (góc phải dưới).
 - **Lời mời** (phần nổi bật nhất): chữ Hỷ, bố mẹ hai họ, tên cô dâu chú rể, tên khách được mời, tiệc của khách với khối ngày giờ kiểu thiệp in (giờ | thứ – ngày – tháng | năm), ngày âm lịch, nơi tổ chức, nút 🧭 Chỉ đường, Xác nhận tham dự và Lưu vào lịch. Hai nhà tổ chức tiệc khác giờ, khác nơi: link của khách nhà trai / nhà gái chỉ ghi tiệc bên đó (bìa và đếm ngược theo tiệc đó); link chung hoặc khách "Cả hai bên" ghi đủ tiệc của cả hai nhà, đếm ngược tới ngày cưới `INVITE.at`.
 - **Save the Date + đếm ngược**: ảnh cưới kèm lịch tháng đánh dấu tim các ngày cưới, đếm ngược tới tiệc chính, nút lưu ngày cưới vào lịch (iPhone mở file .ics, máy khác mở Google Lịch).
-- **Lịch trình ngày cưới**: từng lễ / tiệc (giờ, ngày, âm lịch, nơi tổ chức); tiệc có nút Xác nhận tham dự và Mừng cưới. **Địa điểm tổ chức**: gộp các lễ cùng một nơi, mỗi nơi một nút Xem chỉ đường (Google Maps).
+- **Lịch trình ngày cưới**: từng lễ / tiệc (giờ, ngày, âm lịch, nơi tổ chức); tiệc có nút Xác nhận tham dự và Mừng cưới.
 - **Album ảnh cưới**: ảnh ghép kiểu tạp chí (to nhỏ xen kẽ, vòm, tròn, polaroid nghiêng; bố cục trong `COLLAGE` ở `src/invite.js`). Chỉ để ngắm: không mở ảnh lớn, không có nút tải.
 - **Thêm ảnh**: chạy lại `npm run album` (xem dưới), rồi xếp ảnh mới vào bảng `COLLAGE`. Lệnh giữ nguyên `public/og.jpg` đang có (thêm `--og` nếu muốn tạo lại từ ảnh).
 - **Tiệc cưới 3D**: đang ẩn khỏi thiệp (`INVITE.party3d: false`). Bật lại thì hiện một ô gọn gần cuối thiệp; khi ẩn vẫn vào được bằng link `?3d`.
