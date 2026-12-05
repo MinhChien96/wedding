@@ -44,6 +44,21 @@ export function partyOf(events, side) {
   return { time: t.slice(0, 5), dow: DOW[new Date(Date.UTC(Y, M - 1, D)).getUTCDay()], D, M, Y, place: ev.place || '' };
 }
 
+// Khách cả hai bên: "19 & 20.12.2026" và "Tư gia nhà gái (19.12) và Nhà văn hóa thôn Đại Bản (20.12)"
+export function bothParties(events) {
+  const ps = (events || []).filter((e) => e.kind === 'tiec' && e.start).map((e) => {
+    const [Y, M, D] = e.start.split('T')[0].split('-').map(Number);
+    return { Y, M, D, place: e.place || '' };
+  });
+  if (!ps.length) return null;
+  const pad = (n) => String(n).padStart(2, '0');
+  const sameMonth = ps.every((p) => p.M === ps[0].M && p.Y === ps[0].Y);
+  const days = sameMonth
+    ? `${[...new Set(ps.map((p) => pad(p.D)))].join(' & ')}.${pad(ps[0].M)}.${ps[0].Y}`
+    : ps.map((p) => `${pad(p.D)}.${pad(p.M)}.${p.Y}`).join(' & ');
+  return { days, places: ps.map((p) => `${p.place} (${pad(p.D)}.${pad(p.M)})`).join(' và ') };
+}
+
 export const DEFAULT_TPL = '💌 {loi_moi} {ten} tới dự lễ cưới của {cap_doi} vào {ngay} tại {dia_diem}.\nThiệp mời dành riêng cho {ten}: {link}';
 export const fillTemplate = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 

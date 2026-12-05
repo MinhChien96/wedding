@@ -107,16 +107,14 @@ const people = [
 ];
 const names = order.map((i) => people[i]);
 const events = INVITE.events.filter((e) => !guest.side || e.side === 'all' || e.side === guest.side);
-// Tiệc chính của khách: tiệc bên mời họ; link chung → tiệc trùng giờ INVITE.at (không có thì tiệc nhà trai)
+// Tiệc của hai nhà khác nhau (giờ, ngày, nơi tổ chức):
+// - link riêng của khách một bên → chỉ tiệc bên đó, bìa và đếm ngược theo tiệc đó
+// - link chung (khách cả hai bên) → lời mời ghi đủ tiệc của cả hai nhà, bìa và đếm ngược theo ngày cưới INVITE.at
 const tiecs = events.filter((e) => e.kind === 'tiec');
-const mainEv = (guest.side && tiecs.find((e) => e.side === guest.side))
-  || tiecs.find((e) => vnDate(e.start).getTime() === new Date(INVITE.at).getTime())
-  || tiecs.find((e) => e.side === 'trai') || tiecs[0] || events[0]
-  || { name: 'Tiệc cưới', side: 'all', kind: 'tiec', start: INVITE.at.slice(0, 16), place: WEDDING.venue, address: '' };
-const main = parts(mainEv.start.slice(0, 16));
-const mainAt = vnDate(mainEv.start.slice(0, 16));
-const mainPlace = mainEv.place || WEDDING.venue;
-const mainAddress = mainEv.address || '';
+const mainEv = (guest.side && tiecs.find((e) => e.side === guest.side)) || null;
+const myTiecs = mainEv ? [mainEv] : tiecs;
+const main = parts((mainEv?.start || INVITE.at).slice(0, 16));
+const mainAt = mainEv ? vnDate(mainEv.start.slice(0, 16)) : new Date(INVITE.at);
 // Địa điểm: gộp các lễ / tiệc tổ chức cùng một nơi
 const places = [];
 for (const e of events) {
@@ -180,7 +178,7 @@ function renderCard() {
       <h1 class="cv-names script" ${k(1)}>${esc(names[0].short)}<i>&</i>${esc(names[1].short)}</h1>
       <div class="cv-photo" id="cdMedia" ${k(2)}><img class="cd-slide on" src="${esc(coverSrc())}" alt="Ảnh cưới ${esc(couple)}" /></div>
       <p class="cv-date" ${k(3)}>${dateDots}</p>
-      <p class="cv-day" ${k(4)}>${weekday(main)} · ${esc(main.t)}</p>
+      <p class="cv-day" ${k(4)}>${weekday(main)}${mainEv ? ` · ${esc(main.t)}` : ''}</p>
       ${guest.to ? `<p class="cv-to" ${k(5)}>${greet} <b>${esc(guest.full)}</b></p>` : ''}
       <button class="cd-scroll-hint" id="cdHint" aria-label="Xem thiệp" ${k(6)}><i></i></button>
     </section>
@@ -200,15 +198,7 @@ function renderCard() {
       <p class="cd-label" data-a="up">Trân trọng kính mời</p>
       <p class="cd-guest script" data-a="write">${guestName}</p>
       <p class="cd-text" data-a="up">tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi</p>
-      <p class="cd-label" data-a="up">Vào lúc</p>
-      <div data-a="up">${whenBlock(main)}</div>
-      <p class="cd-lunar" data-a="up">(${lunarOf(main)})</p>
-      <p class="cd-place" data-a="up">Tại ${esc(mainPlace)}</p>
-      ${mainAddress ? `<p class="cd-addr" data-a="up">${esc(mainAddress)}</p>` : ''}
-      <div class="cd-actions" data-a="up">
-        <a class="cd-btn" target="_blank" rel="noopener" href="${esc(dirUrl(mainEv))}">🧭 Chỉ đường</a>
-        <button class="cd-btn primary" data-rsvp="${esc(mainEv.side)}">Xác nhận tham dự</button>
-      </div>
+      ${myTiecs.map((ev) => partyBlock(ev, !mainEv)).join('<div class="cd-orn" aria-hidden="true">♥</div>')}
       <p class="cd-honor" data-a="up">Sự hiện diện của ${guestName} là niềm vinh hạnh cho gia đình chúng tôi!</p>
       ${guest.msg ? `<div class="cd-pnote" data-a="up">
         <span class="cd-pnote-k">✉️ Lời nhắn riêng cho ${esc(guest.to)}</span>
@@ -231,7 +221,7 @@ function renderCard() {
     <section class="cd-sec cd-count-sec" id="cdCount">
       <p class="cd-label" data-a="up">Đếm ngược tới ngày vui</p>
       <div class="cd-count" id="cdCountBox" data-a="up">${['Ngày', 'Giờ', 'Phút', 'Giây'].map((l) => `<div><b>00</b><span>${l}</span></div>`).join('')}</div>
-      <button class="cd-btn sm" id="cdCal" data-a="up">📅 Lưu ngày cưới vào lịch</button>
+      <p class="cd-count-date" data-a="up">${mainEv ? esc(mainEv.name) : 'Ngày cưới'} · ${weekday(main)}, ${pad(main.D)}.${pad(main.M)}.${main.Y}</p>
     </section>
 
     <section class="cd-sec" id="cdEvents">
@@ -352,16 +342,6 @@ function renderCard() {
   $('#cdShare').onclick = share;
   $('#cdMusic').onclick = () => { musicTouched = true; setMusic(!musicOn); };
   $('#giftToggle')?.addEventListener('click', openGift);
-  // Lưu ngày cưới vào lịch: iPhone/iPad/Mac mở file .ics, máy khác mở Google Lịch
-  $('#cdCal').onclick = () => {
-    const links = calendarLinks(mainEv);
-    if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
-      const a = document.createElement('a');
-      a.href = links.ics;
-      a.download = 'dam-cuoi.ics';
-      a.click();
-    } else open(links.google, '_blank', 'noopener');
-  };
   // Nút trong thiệp: tới phần xác nhận (chọn sẵn bên) hoặc mừng cưới (làm nổi tài khoản của bên đó); copy số tài khoản
   card.addEventListener('click', async (e) => {
     const r = e.target.closest('[data-rsvp]');
@@ -377,6 +357,18 @@ function renderCard() {
       goTo('cdGift');
       const gc = card.querySelector(`.cd-gcard[data-side="${g.dataset.gift}"]`);
       if (gc) { gc.classList.remove('flash'); void gc.offsetWidth; gc.classList.add('flash'); }
+      return;
+    }
+    // Lưu tiệc vào lịch: iPhone/iPad/Mac mở file .ics, máy khác mở Google Lịch
+    const cl = e.target.closest('[data-cal]');
+    if (cl) {
+      const links = calendarLinks(INVITE.events[+cl.dataset.cal]);
+      if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
+        const a = document.createElement('a');
+        a.href = links.ics;
+        a.download = 'dam-cuoi.ics';
+        a.click();
+      } else open(links.google, '_blank', 'noopener');
       return;
     }
     const c = e.target.closest('[data-copy]');
@@ -465,6 +457,24 @@ function renderCard() {
   renderRsvp();
   $('#wName').value = (store.get('wedding-profile')?.name || guest.to || '').slice(0, 20);
   $('#wishForm').addEventListener('submit', sendWish);
+}
+
+// Tiệc trong phần lời mời: (tên tiệc khi thiệp ghi cả hai nhà) · giờ ngày · âm lịch · nơi tổ chức · nút
+function partyBlock(ev, titled) {
+  const p = parts(ev.start.slice(0, 16));
+  return `<div class="cd-pblk">
+    ${titled ? `<h3 class="cd-pt" data-a="up">${esc(ev.name)}</h3>` : ''}
+    <p class="cd-label" data-a="up">Vào lúc</p>
+    <div data-a="up">${whenBlock(p)}</div>
+    <p class="cd-lunar" data-a="up">(${lunarOf(p)})</p>
+    <p class="cd-place" data-a="up">Tại ${esc(ev.place)}</p>
+    ${ev.address ? `<p class="cd-addr" data-a="up">${esc(ev.address)}</p>` : ''}
+    <div class="cd-actions" data-a="up">
+      <a class="cd-btn" target="_blank" rel="noopener" href="${esc(dirUrl(ev))}">🧭 Chỉ đường</a>
+      <button class="cd-btn primary" data-rsvp="${esc(ev.side)}">Xác nhận tham dự</button>
+    </div>
+    <button class="cd-calbtn" data-a="up" data-cal="${INVITE.events.indexOf(ev)}">📅 Lưu vào lịch điện thoại</button>
+  </div>`;
 }
 
 // Khối ngày giờ kiểu thiệp in: giờ | thứ – ngày – tháng | năm

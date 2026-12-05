@@ -4,7 +4,7 @@
 // Có lỗi gì (mạng, không tìm thấy khách…) thì để nguyên trang gốc.
 import { WEDDING, INVITE } from './src/config.js';
 import { ROOT, rest } from './src/fbconfig.js';
-import { guestFull, inviteVerb, isElder, isGuestId, partyOf, publicRecord } from './src/guests.js';
+import { bothParties, guestFull, inviteVerb, isElder, isGuestId, partyOf, publicRecord } from './src/guests.js';
 
 export const config = { matcher: '/' };
 
@@ -41,7 +41,7 @@ export function personalize(html, g, pageUrl = '') {
   const name = guestFull(g);
   const title = `💌 ${verb} ${name} · Thiệp mời cưới ${couple}`;
   const when = partyText(g.s);
-  const desc = `${couple} ${isElder(g) ? 'trân trọng kính mời' : 'thân mời'} ${name} tới dự tiệc cưới ${when || `ngày ${WEDDING.date}`}. Bấm để mở thiệp mời${isElder(g) ? '' : ' dành riêng cho bạn'} 💍`;
+  const desc = `${couple} ${isElder(g) ? 'trân trọng kính mời' : 'thân mời'} ${name} tới dự tiệc cưới ${when || `ngày ${bothParties(INVITE.events)?.days || WEDDING.date}`}. Bấm để mở thiệp mời${isElder(g) ? '' : ' dành riêng cho bạn'} 💍`;
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
   out = setMeta(out, 'name', 'description', desc);
   out = setMeta(out, 'property', 'og:title', title);
