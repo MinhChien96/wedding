@@ -77,7 +77,6 @@ export const INVITE = {
   ],
   // Hiện ô "Tiệc cưới 3D online" trên thiệp (tắt thì vẫn vào được tiệc 3D bằng link ?3d)
   party3d: false,
-  rsvpBy: '10.12.2026', // ⚠️ CẦN BỔ SUNG: hạn xác nhận tham dự
 };
 
 // ====== Đố vui "Ai hiểu Chiến & Xim nhất?" ======

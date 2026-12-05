@@ -338,23 +338,29 @@
 
 /* ---------- Form ---------- */
 .cd-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.cd-box { padding: 16px; border-radius: 22px; background: #fff; border: 1px solid var(--line); }
+.cd-box { padding: clamp(12px, 4cqw, 16px); border-radius: 22px; background: #fff; border: 1px solid var(--line); }
 .cd-form input, .cd-form textarea, .cd-form select, .ad textarea, .ad input {
   font: inherit; font-size: 16px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fffdfe; color: var(--ink); resize: vertical;
   transition: border-color 0.25s, box-shadow 0.25s;
 }
 .cd-form input:focus, .cd-form textarea:focus, .cd-form select:focus { outline: none; border-color: var(--rose-2); box-shadow: 0 0 0 4px rgba(235, 180, 199, 0.3); }
-.cd-form select { width: auto; max-width: 55%; padding: 9px 12px; }
+.cd-form select {
+  width: auto; min-width: 0; max-width: 55%; height: 42px; padding: 0 32px 0 12px; font-size: clamp(14px, 3.9cqw, 15px); font-weight: 500;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background: #fffdfe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a4446a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+}
 /* Nút chọn có viên trượt */
 .cd-seg { --n: 2; --i: 0; position: relative; display: flex; gap: 0; background: var(--blush); padding: 4px; border-radius: 16px; }
 .cd-seg::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 12px; background: #fff; box-shadow: 0 6px 16px -6px rgba(164, 68, 106, 0.4); transform: translateX(calc(var(--i) * 100%)); transition: transform 0.45s var(--spring); }
-.cd-seg button { position: relative; flex: 1; border: none; background: transparent; border-radius: 12px; font-size: 13px; padding: 11px 6px; color: var(--muted); transition: color 0.3s; }
+.cd-seg button { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border: none; background: transparent; border-radius: 12px; font: inherit; font-size: clamp(12.5px, 3.6cqw, 14px); font-weight: 600; line-height: 1.2; white-space: nowrap; padding: 8px 4px; color: var(--muted); transition: color 0.3s; }
 .cd-seg button:hover { transform: none; box-shadow: none; }
 .cd-seg button.on { color: var(--rose-deep); }
-.cd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; }
-.cd-step { display: inline-flex; align-items: center; gap: 12px; }
-.cd-step button { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 18px; background: #fff; border: 1px solid var(--rose-2); color: var(--rose-deep); }
-.cd-step b { min-width: 22px; text-align: center; font-size: 20px; color: var(--rose-deep); }
+.cd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 2px 0 4px; font-size: clamp(13px, 3.6cqw, 14px); font-weight: 600; }
+.cd-row > span:first-child { white-space: nowrap; }
+.cd-row.hidden { display: none; }
+.cd-step { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--blush); }
+.cd-step button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; font: inherit; font-size: 18px; line-height: 1; background: #fff; border: none; color: var(--rose-deep); box-shadow: 0 3px 8px -4px rgba(164, 68, 106, 0.45); cursor: pointer; }
+.cd-step b { min-width: 30px; text-align: center; font-size: 18px; font-weight: 700; line-height: 1; color: var(--rose-deep); }
 .cd-step b.tick { animation: cBounceIn 0.4s var(--spring); }
 .cd-err { color: #c81d25; font-size: 13px; margin: 0; }
 .cd-done { background: #fff; border-radius: 20px; padding: 20px; border: 1px solid var(--line); }

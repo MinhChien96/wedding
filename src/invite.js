@@ -265,7 +265,7 @@ function renderCard() {
 
     <section class="cd-sec" id="cdRsvp">
       ${head('Xác nhận tham dự')}
-      <p class="cd-note" data-a="up">Để gia đình chuẩn bị chu đáo, bạn vui lòng xác nhận${INVITE.rsvpBy ? ` trước ngày <b>${esc(INVITE.rsvpBy)}</b>` : ''} nhé!</p>
+      <p class="cd-note" data-a="up">Để gia đình chuẩn bị đón tiếp chu đáo, bạn vui lòng báo giúp chúng mình nhé!</p>
       <div class="cd-box" id="rsvpBox" data-a="up"></div>
     </section>
 
@@ -597,16 +597,16 @@ function renderRsvp() {
   box.innerHTML = `<form class="cd-form" id="rsvpForm">
     <input id="rName" maxlength="40" required placeholder="Họ tên *" value="${esc(v.name || '')}" />
     <div class="cd-seg" id="rGo" style="--n:2;--i:${v.go ? 0 : 1}">
-      <button type="button" data-v="1" class="${v.go ? 'on' : ''}">🥳 Mình sẽ đến</button>
-      <button type="button" data-v="0" class="${v.go ? '' : 'on'}">😢 Rất tiếc, không đến được</button>
+      <button type="button" data-v="1" class="${v.go ? 'on' : ''}">🥳 Sẽ đến</button>
+      <button type="button" data-v="0" class="${v.go ? '' : 'on'}">😢 Không đến được</button>
     </div>
-    <label class="cd-row ${v.go ? '' : 'hidden'}" id="rCountRow">Số người tham dự
+    <label class="cd-row ${v.go ? '' : 'hidden'}" id="rCountRow"><span>Số người tham dự</span>
       <span class="cd-step"><button type="button" data-d="-1">−</button><b id="rN">${v.n || 1}</b><button type="button" data-d="1">+</button></span>
     </label>
-    <label class="cd-row">Bạn là khách của
+    <label class="cd-row"><span>Bạn là khách của</span>
       <select id="rSide"><option value="">Cả hai bên</option><option value="trai" ${v.side === 'trai' ? 'selected' : ''}>Nhà trai</option><option value="gai" ${v.side === 'gai' ? 'selected' : ''}>Nhà gái</option></select>
     </label>
-    <textarea id="rNote" maxlength="200" rows="2" placeholder="Lời nhắn (ăn chay, đi cùng em bé...)">${esc(v.note || '')}</textarea>
+    <textarea id="rNote" maxlength="200" rows="2" placeholder="Gửi lời chúc tới Dâu Rể nhé!">${esc(v.note || '')}</textarea>
     <button class="cd-btn primary wide">Gửi xác nhận</button>
     <p class="cd-err hidden" id="rErr"></p>
   </form>`;
