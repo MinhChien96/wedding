@@ -1,9 +1,9 @@
 // Hình ảnh: tải ảnh lên, chọn ảnh cho bìa / Save the Date / cảm ơn, sắp xếp album, chỉnh vị trí ảnh trong khung
 import { useEffect, useRef, useState } from 'react';
-import { BUILTIN, MEDIA_INDEX, MEDIA_PATH, pic, posStyle, rememberMedia } from '../site.js';
+import { BUILTIN, MEDIA_INDEX, MEDIA_PATH, mediaUrl, pic, posStyle, rememberMedia } from '../site.js';
 import { useMedia } from '../card/Photo.jsx';
 import AlbumSorter from './AlbumSorter.jsx';
-import { processImage, newMediaId } from './images.js';
+import { processImage, newMediaId, imageHash, hashDistance } from './images.js';
 import { dbMessage } from './db.js';
 import { Card, Modal } from './ui.jsx';
 
@@ -25,11 +25,15 @@ export default function PhotosTab({ api, draft: S, setDraft, toast }) {
   const [picker, setPicker] = useState(null); // { multi, onPick }
   const [editing, setEditing] = useState(null); // { path, ratio, shape }
   const [busy, setBusy] = useState('');
+  const [upMenu, setUpMenu] = useState(null); // ảnh tải lên đang mở bảng lệnh
+  const [ver, setVer] = useState(0); // tăng khi thay ảnh → vẽ lại ảnh mới
+  const [dups, setDups] = useState({}); // ảnh tải lên cũ trùng ảnh có sẵn: { 'fb:id': chỉ số trong BUILTIN }
   const fileRef = useRef(null);
+  const replaceRef = useRef(null);
   useEffect(() => api.watch(MEDIA_INDEX, (v) => setUploaded(v || {})), [api]);
 
   const library = [
-    ...Object.entries(uploaded).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id, m]) => ({ src: `fb:${id}`, name: m.name || 'Ảnh tải lên', w: m.w, h: m.h, up: true })),
+    ...Object.entries(uploaded).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id, m]) => ({ src: `fb:${id}`, name: m.name || 'Ảnh tải lên', w: m.w, h: m.h, up: true, old: !m.fw })),
     ...BUILTIN,
   ];
   const setSlot = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
@@ -52,7 +56,7 @@ export default function PhotosTab({ api, draft: S, setDraft, toast }) {
         const id = newMediaId();
         await api.update({
           [`${MEDIA_PATH}/${id}`]: { f: img.f, t: img.t },
-          [`${MEDIA_INDEX}/${id}`]: { w: img.w, h: img.h, at: Date.now(), name: list[i].name.replace(/\.[^.]+$/, '').slice(0, 40) },
+          [`${MEDIA_INDEX}/${id}`]: { w: img.w, h: img.h, fw: img.fw, at: Date.now(), name: list[i].name.replace(/\.[^.]+$/, '').slice(0, 40) },
         });
         rememberMedia(`fb:${id}`, 'f', img.f);
         rememberMedia(`fb:${id}`, 't', img.t);
@@ -77,26 +81,97 @@ export default function PhotosTab({ api, draft: S, setDraft, toast }) {
     } catch (e) { toast(`⚠️ ${dbMessage(e)}`); }
   };
 
+  // Ảnh đang dùng ở đâu trên thiệp
+  const usedAt = (src) => [
+    S.cover.src === src && 'Ảnh bìa', S.saveDate.src === src && 'Save the Date', S.thanks.src === src && 'Ảnh cảm ơn',
+    ...S.album.map((p, i) => p.src === src && `album ô ${i + 1}`),
+  ].filter(Boolean);
+  const olds = library.filter((p) => p.up && p.old);
+  const oldUsed = olds.filter((p) => usedAt(p.src).length);
+
+  // Ảnh tải lên bản cũ có trùng ảnh có sẵn không (so "dấu vân tay" ảnh nhỏ)
+  const oldKey = olds.map((p) => p.src).join(',');
+  useEffect(() => {
+    if (!oldKey) return undefined;
+    let live = true;
+    (async () => {
+      try {
+        const built = await Promise.all(BUILTIN.map((b) => imageHash(b.thumb)));
+        const out = {};
+        for (const src of oldKey.split(',')) {
+          const url = await mediaUrl(src, 't');
+          if (!url) continue;
+          const h = await imageHash(url);
+          let best = 99;
+          let bi = -1;
+          built.forEach((b, i) => { const d = hashDistance(h, b); if (d < best) { best = d; bi = i; } });
+          if (best <= 12) out[src] = bi;
+        }
+        if (live) setDups(out);
+      } catch { /* không so được thì thôi */ }
+    })();
+    return () => { live = false; };
+  }, [oldKey]);
+
+  // Thay ảnh tải lên bằng bản nét hơn: ghi đè đúng chỗ (giữ id) → mọi chỗ đang dùng ảnh đổi theo, giữ vị trí / độ phóng
+  const replaceUpload = async (src, file) => {
+    if (!file) return;
+    const id = src.slice(3);
+    setBusy('Đang thay ảnh…');
+    try {
+      const img = await processImage(file);
+      await api.update({
+        [`${MEDIA_PATH}/${id}`]: { f: img.f, t: img.t },
+        [`${MEDIA_INDEX}/${id}`]: { ...(uploaded[id] || {}), w: img.w, h: img.h, fw: img.fw, at: Date.now(), name: file.name.replace(/\.[^.]+$/, '').slice(0, 40) },
+      });
+      rememberMedia(src, 'f', img.f);
+      rememberMedia(src, 't', img.t);
+      setVer((v) => v + 1);
+      setUpMenu(null);
+      toast('✅ Đã thay bằng ảnh nét hơn – thiệp đổi ngay, không cần bấm Lưu');
+    } catch (e) { toast(`⚠️ ${e.message?.startsWith('Không đọc') ? e.message : dbMessage(e)}`); }
+    setBusy('');
+  };
+  // Đổi mọi chỗ đang dùng ảnh tải lên sang ảnh có sẵn (giữ vị trí / độ phóng / ảnh to)
+  const switchToBuiltin = (src, bsrc) => {
+    const sw = (p) => (p.src === src ? { ...p, src: bsrc } : p);
+    setDraft((d) => ({ ...d, cover: sw(d.cover), saveDate: sw(d.saveDate), thanks: sw(d.thanks), album: d.album.map(sw) }));
+    setUpMenu(null);
+    toast('✨ Đã đổi sang ảnh có sẵn – bấm 💾 Lưu để áp dụng');
+  };
+
   const ed = editing && getAt(editing.path);
   return (
     <section className="ad-sec">
-      <Card title="⬆️ Tải ảnh lên" sub="Ảnh tự thu nhỏ trước khi lưu (cạnh dài 1400px). Chọn được nhiều ảnh một lúc.">
+      <Card title="⬆️ Tải ảnh lên" sub="Ảnh tự thu nhỏ trước khi lưu (rộng tối đa 1440px, vẫn nét trên điện thoại). Chọn được nhiều ảnh một lúc.">
         <div className={`ad-drop${busy ? ' busy' : ''}`} onClick={() => !busy && fileRef.current.click()}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!busy) upload(e.dataTransfer.files); }}>
           <b>{busy || '📷 Bấm để chọn ảnh, hoặc kéo thả ảnh vào đây'}</b>
           <small>JPG, PNG, WebP · ảnh dọc đẹp nhất cho thiệp điện thoại</small>
         </div>
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+        {oldUsed.length > 0 && (
+          <p className="ad-warn ad-old-warn">
+            ⚠️ <b>{oldUsed.length} ảnh tải lên trước đây có độ nét thấp</b> (lưu ở cỡ nhỏ nên trên điện thoại hơi mờ), đang dùng ở:{' '}
+            {oldUsed.map((p) => usedAt(p.src).join(', ')).join(' · ')}. Bấm vào ảnh có dấu ⚠️ để thay bằng bản nét hơn.
+          </p>
+        )}
         {Object.keys(uploaded).length > 0 && (
-          <div className="ad-lib">
-            {library.filter((p) => p.up).map((p) => (
-              <figure key={p.src} className="ad-lib-it">
-                <Img p={{ src: p.src }} />
-                <button className="ad-icon danger" onClick={() => delUpload(p.src)} title="Xoá ảnh">✕</button>
-              </figure>
-            ))}
+          <div className="ad-lib" key={ver}>
+            {library.filter((p) => p.up).map((p) => {
+              const used = usedAt(p.src);
+              return (
+                <button type="button" key={p.src} className={`ad-lib-it${p.old ? ' old' : ''}${used.length ? ' used' : ''}`} onClick={() => setUpMenu(p.src)}
+                  title={used.length ? `Đang dùng: ${used.join(', ')}` : 'Chưa dùng trên thiệp'}>
+                  <Img p={{ src: p.src }} />
+                  {p.old && <span className="ad-lib-warn">⚠️</span>}
+                  {used.length > 0 && <span className="ad-lib-used">Đang dùng</span>}
+                </button>
+              );
+            })}
           </div>
         )}
+        <input ref={replaceRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (upMenu) replaceUpload(upMenu, f); }} />
       </Card>
 
       <Card title="🖼️ Ảnh ở từng chỗ trên thiệp" sub="Bấm “Vị trí” để kéo ảnh cho đẹp trong khung, phóng to nếu muốn.">
@@ -125,6 +200,29 @@ export default function PhotosTab({ api, draft: S, setDraft, toast }) {
         )}
       </Card>
 
+      {upMenu && (() => {
+        const p = library.find((x) => x.src === upMenu);
+        if (!p) return null;
+        const used = usedAt(p.src);
+        const dup = dups[p.src] !== undefined ? BUILTIN[dups[p.src]] : null;
+        return (
+          <Modal onClose={() => setUpMenu(null)}>
+            <h3 className="ad-modal-t">{p.name}</h3>
+            <div className="ad-menu-ph"><div className="ad-frame" style={{ aspectRatio: p.w && p.h ? p.w / p.h : 0.66 }} key={ver}><Img p={{ src: p.src }} kind="f" /></div></div>
+            <p className="ad-muted small">{used.length ? <>Đang dùng ở: <b>{used.join(', ')}</b></> : 'Chưa dùng trên thiệp.'}</p>
+            {p.old && <p className="ad-muted small">⚠️ Ảnh tải lên bản cũ, lưu ở cỡ nhỏ (rộng ~920px) nên trên điện thoại hơi mờ.</p>}
+            <div className="ad-menu">
+              {dup && used.length > 0 && (
+                <button className="ad-btn" onClick={() => switchToBuiltin(p.src, dup.src)}>✨ Dùng {dup.name} có sẵn (cùng ảnh, đã nét sẵn) – giữ nguyên vị trí</button>
+              )}
+              <button className="ad-btn" disabled={!!busy} onClick={() => replaceRef.current.click()}>
+                ⟳ {busy || 'Thay bằng ảnh nét hơn (chọn lại ảnh gốc) – giữ nguyên vị trí trên thiệp'}
+              </button>
+              <button className="ad-btn danger" onClick={() => { setUpMenu(null); delUpload(p.src); }}>🗑️ Xoá ảnh</button>
+            </div>
+          </Modal>
+        );
+      })()}
       {picker && (
         <Picker library={library} multi={picker.multi} onClose={() => setPicker(null)} onUpload={upload}
           onPick={(srcs) => { picker.onPick(srcs); setPicker(null); }} />

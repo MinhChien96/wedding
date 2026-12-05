@@ -2,7 +2,7 @@
 // Link riêng từng khách: ?g=<id> (tạo ở trang quản trị ?admin) · link cũ ?to=<tên>&side=trai|gai vẫn dùng được.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lunarText } from '../lunar.js';
-import { coupleOf, dateOf, dateLongOf, pad, parts, vnDate } from '../site.js';
+import { coupleOf, dateOf, dateLongOf, pad, parts, variantsOf, vnDate } from '../site.js';
 import { params, reduceMotion, SIDES, store, addToCalendar, dirUrl, burst, createMusic } from './lib.js';
 import { useReveal } from './reveal.js';
 import Photo, { useMedia } from './Photo.jsx';
@@ -59,11 +59,15 @@ export default function Card({ site, guest }) {
   const guestName = guest.to ? guest.full : 'Quý khách';
   const dateDots = `${pad(main.D)} . ${pad(main.M)} . ${main.Y}`;
   const show = S.show;
-  const coverUrl = useMedia(S.cover.src, 'f');
+  // Nền ảnh cưới mờ phía sau cột thiệp – chỉ màn hình rộng hơn cột thiệp mới thấy (điện thoại thì không tải),
+  // ảnh đã làm mờ nên dùng cỡ nhỏ nhất
+  const wide = useMemo(() => matchMedia('(min-width: 460px)').matches, []);
+  const coverV = variantsOf(S.cover.src);
+  const coverSmall = useMedia(wide && !coverV ? S.cover.src : '', 't');
+  const bgUrl = wide ? (coverV ? coverV.smallest : coverSmall) : '';
 
   useReveal(rootRef, scrollerRef);
-  // Nền ảnh cưới mờ phía sau cột thiệp (máy tính / máy tính bảng)
-  useEffect(() => { document.getElementById('card')?.style.setProperty('--bg', coverUrl ? `url("${coverUrl}")` : 'none'); }, [coverUrl]);
+  useEffect(() => { document.getElementById('card')?.style.setProperty('--bg', bgUrl ? `url("${bgUrl}")` : 'none'); }, [bgUrl]);
   useEffect(() => { document.title = guest.to ? `💌 ${guest.greet} ${guest.full} – Thiệp cưới ${couple}` : `${couple} · Thiệp mời cưới ${dateOf(S)}`; }, [guest, couple, S]);
   useEffect(() => { const t = setTimeout(() => music.load(), 600); return () => clearTimeout(t); }, [music]);
 
@@ -351,7 +355,11 @@ function Slide({ p, anim }) {
   const [on, setOn] = useState(!anim);
   const ready = () => { if (!on) requestAnimationFrame(() => requestAnimationFrame(() => setOn(true))); };
   if (!url) return null;
-  return <Photo p={p} className={`cd-slide${on ? ' on' : ''}`} style={anim ? { animationName: anim } : undefined} onLoad={ready} />;
+  // Bỏ qua ảnh trống tạm (lúc chưa đo khung) – chỉ hiện slide khi ảnh thật đã tải xong
+  const onLoad = (e) => { if (!String(e.currentTarget.currentSrc || e.currentTarget.src).startsWith('data:image/gif')) ready(); };
+  // zoom 1.15: hiệu ứng phóng chậm ở bìa → chọn ảnh đủ nét cả lúc phóng to nhất
+  return <Photo p={p} zoom={1.15} className={`cd-slide${on ? ' on' : ''}`} style={anim ? { animationName: anim } : undefined}
+    fetchpriority={anim ? undefined : 'high'} onLoad={onLoad} />;
 }
 
 // ---------- Tiệc trong lời mời: (tên tiệc khi ghi cả hai nhà) · giờ ngày · âm lịch · nơi tổ chức · nút ----------

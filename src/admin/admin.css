@@ -138,9 +138,12 @@ button.ad-pill { cursor: pointer; }
 .ad-drop small { color: var(--muted); }
 .ad-drop.busy { cursor: progress; opacity: 0.8; }
 .ad-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 12px; }
-.ad-lib-it { position: relative; margin: 0; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--blush-2); }
-.ad-lib-it img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ad-lib-it .ad-icon { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; font-size: 12px; }
+.ad-lib-it { position: relative; margin: 0; padding: 0; border: none; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--blush-2); cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.ad-lib-it img, .ad-lib-it .ad-ph-empty { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-lib-it.old { box-shadow: 0 0 0 2px #e7b15c; }
+.ad-lib-warn { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #fff6e5; font-size: 12px; }
+.ad-lib-used { position: absolute; left: 4px; right: 4px; bottom: 4px; padding: 1px 4px; border-radius: 6px; background: rgba(255, 255, 255, 0.92); color: var(--rose-deep); font-size: 10px; font-weight: 700; text-align: center; }
+.ad-old-warn { margin: 12px 0 0; }
 .ad-frame { position: relative; overflow: hidden; border-radius: 14px; background: var(--blush-2); }
 .ad-frame img, .ad-ph-empty { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ad-frame.arch { border-radius: 999px 999px 14px 14px; }

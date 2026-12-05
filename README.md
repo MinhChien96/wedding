@@ -22,7 +22,7 @@ Thiệp cưới online một cột kiểu điện thoại (React + Vite), dùng 
 
 - **💌 Xác nhận**: tổng số người sẽ đến, theo nhà trai / nhà gái / cả hai bên, số không đến; danh sách từng khách kèm lời chúc, lọc, tìm kiếm, xuất Excel, xoá.
 - **📝 Nội dung**: tên cô dâu chú rể, thứ bậc, ngày cưới chính, bố mẹ & địa chỉ hai nhà, các lễ / tiệc (thêm, xoá, sắp xếp; giờ, nơi, địa chỉ, link Google Maps), mọi câu chữ trên thiệp, câu thơ album, tài khoản mừng cưới (chọn ngân hàng → mã QR tự đúng), nhạc nền YouTube, ẩn / hiện từng phần.
-- **🖼️ Hình ảnh**: tải ảnh lên (tự thu nhỏ trên máy: 1400px + ảnh nhỏ 600px), chọn ảnh bìa / Save the Date / ảnh cảm ơn, thêm – bớt – sắp xếp album, bật "ảnh to", **chỉnh vị trí ảnh**: kéo ảnh trong khung đúng tỉ lệ trên thiệp + thanh phóng to.
+- **🖼️ Hình ảnh**: tải ảnh lên (tự thu nhỏ trên máy: rộng 1440px + ảnh nhỏ rộng 720px, nét trên điện thoại; ảnh tải lên bản cũ cỡ nhỏ có dấu ⚠️ → "Thay bằng ảnh nét hơn" giữ nguyên vị trí, hoặc "Dùng ảnh có sẵn" khi trùng ảnh trong album có sẵn), chọn ảnh bìa / Save the Date / ảnh cảm ơn, thêm – bớt – sắp xếp album, bật "ảnh to", **chỉnh vị trí ảnh**: kéo ảnh trong khung đúng tỉ lệ trên thiệp + thanh phóng to.
 - **👥 Khách mời**: thêm khách (xưng hô, tên, mời kèm, nhà trai / gái, lời nhắn riêng), nhập nhiều khách từ Excel, copy lời mời / gửi qua Zalo – Messenger, mã QR in kèm thiệp giấy, theo dõi đã gửi / đã xem / đã xác nhận, xuất Excel, mẫu tin nhắn sửa được.
 - Thanh dưới đáy: **Xem thử** (mở thiệp với bản đang sửa, chưa lưu), **Lưu** (khách mở thiệp thấy ngay bản mới).
 
@@ -46,6 +46,12 @@ Chạy thử trang quản trị không cần Firebase: `npm run dev` rồi mở 
 npm run album -- ~/Pictures/anh-cuoi          # thu nhỏ ảnh vào public/album + src/album.json
 npm run album -- ~/Pictures/anh-cuoi --og     # tạo lại cả public/og.jpg (ảnh xem trước khi gửi link)
 ```
+
+Mỗi ảnh được xuất 6 cỡ (rộng 360 → 1920px) × 3 định dạng (AVIF, WebP, JPEG) vào `public/album/v/`. Thiệp đo khung ảnh
+thật trên màn hình (kể cả phần ảnh bị cắt cho vừa khung, độ phóng, hiệu ứng zoom ở bìa) rồi để trình duyệt chọn cỡ vừa đủ nét
+với mật độ điểm ảnh của máy và định dạng nhẹ nhất máy đọc được (AVIF → WebP → JPEG cho iPhone đời cũ). Tên file có mã theo
+nội dung ảnh nên `vercel.json` cho trình duyệt lưu ảnh 1 năm: khách mở thiệp lần sau không phải tải lại.
+Mã hoá AVIF chậm: 13 ảnh mất khoảng 15–25 phút.
 
 ## Chạy & deploy
 

@@ -28,7 +28,23 @@ export const TEXT_DEFAULTS = {
 export const SECTIONS = { std: 'Save the Date + lịch tháng', count: 'Đếm ngược', events: 'Lịch trình ngày cưới', album: 'Album hình cưới', rsvp: 'Xác nhận tham dự', gift: 'Hộp mừng cưới' };
 
 // Ảnh có sẵn trong public/album (kèm ảnh nhỏ trong public/album/thumb)
-export const BUILTIN = RAW.map((p, i) => ({ src: p.src, thumb: p.thumb || p.src, w: p.w, h: p.h, name: `Ảnh ${String(i + 1).padStart(2, '0')}` }));
+export const BUILTIN = RAW.map((p, i) => ({ src: p.src, thumb: p.thumb || p.src, w: p.w, h: p.h, name: `Ảnh ${String(i + 1).padStart(2, '0')}`, v: p.v, widths: p.widths }));
+const BY_SRC = new Map(BUILTIN.map((p) => [p.src, p]));
+
+// Ảnh có sẵn xuất nhiều cỡ / định dạng (scripts/album.mjs): trả về cách dựng srcset, null nếu không có
+export function variantsOf(src) {
+  const b = typeof src === 'string' && BY_SRC.get(src);
+  if (!b || !b.v || !b.widths?.length) return null;
+  const ws = b.widths;
+  return {
+    aspect: b.w / b.h,
+    set: (ext) => ws.map((w) => `${b.v}-${w}.${ext} ${w}w`).join(', '),
+    // Ảnh dự phòng khi trình duyệt không hiểu srcset (rất cũ)
+    fallback: `${b.v}-${ws.find((w) => w >= 720) || ws[ws.length - 1]}.jpg`,
+    // Ảnh nhỏ nhất (nền mờ phía sau cột thiệp trên máy tính)
+    smallest: `${b.v}-${ws[0]}.jpg`,
+  };
+}
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 export const pic = (src = '', x = 50, y = 35, z = 1) => ({ src, x, y, z });
