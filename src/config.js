@@ -33,7 +33,7 @@ export const WEDDING = {
   ],
   // Mừng cưới: mỗi bên một tài khoản. bankId = mã BIN ngân hàng cho mã VietQR.
   gifts: [
-    { side: 'trai', who: 'Chú rể', bank: 'TPBank', bankId: '970423', account: '0363605867', owner: 'NGUYEN MINH CHIEN' },
+    { side: 'trai', who: 'Chú rể', bank: 'GPBank', bankId: '970408', account: '08041996', owner: 'NGUYEN MINH CHIEN' },
     { side: 'gai', who: 'Cô dâu', bank: 'MBV', bankId: '970414', account: '19991996', owner: 'NGUYEN THI XIM' },
   ],
   // Ảnh ở từng chỗ trên thiệp (ảnh trong public/album, tạo bằng `npm run album -- <thư-mục-ảnh>`)
@@ -50,5 +50,5 @@ export const BANKS = [
   ['MB Bank', '970422'], ['MBV (OceanBank)', '970414'], ['ACB', '970416'], ['VPBank', '970432'], ['TPBank', '970423'], ['Sacombank', '970403'],
   ['HDBank', '970437'], ['VIB', '970441'], ['SHB', '970443'], ['Eximbank', '970431'], ['MSB', '970426'],
   ['OCB', '970448'], ['SeABank', '970440'], ['LPBank', '970449'], ['Nam A Bank', '970428'], ['Bac A Bank', '970409'],
-  ['PVcomBank', '970412'], ['ABBANK', '970425'], ['KienlongBank', '970452'], ['Cake by VPBank', '546034'], ['Timo', '963388'],
+  ['PVcomBank', '970412'], ['GPBank', '970408'], ['ABBANK', '970425'], ['KienlongBank', '970452'], ['Cake by VPBank', '546034'], ['Timo', '963388'],
 ];
