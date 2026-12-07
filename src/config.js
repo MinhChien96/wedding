@@ -14,7 +14,7 @@ export const WEDDING = {
   // Ngày giờ chính (giờ Việt Nam): bìa thiệp và đếm ngược khi link không ghi bên nào
   at: '2026-12-20T11:00',
   // Nhạc nền: file nhạc trong public/music (nếu có) → tiếng video YouTube (khung video ẩn) → nhạc tự sinh.
-  music: { file: '/music/xung-doi-cuoi-thoi.m4a', youtube: 'https://youtu.be/BnfaIDwb-y0', title: 'Xứng đôi cưới thôi', volume: 70 },
+  music: { file: '/music/xung-doi-cuoi-thoi.m4a', youtube: 'https://youtu.be/BnfaIDwb-y0', title: 'Xứng đôi cưới thôi', volume: 100 },
   // Câu thơ trên album ảnh
   verse: 'Hôn nhân là chuyện cả đời,\nYêu người vừa ý, cưới người mình thương…',
   families: [
