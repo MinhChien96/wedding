@@ -275,7 +275,7 @@ export default function Card({ site, guest }) {
             <Gift gifts={gifts} side={giftSide} couple={couple} />
           </Sheet>
         )}</Safe>
-        <Safe>{S.music.title && <NowPlaying on={musicOn} title={S.music.title} />}</Safe>
+        <Safe>{S.music.title && music.song && <NowPlaying on={musicOn} title={S.music.title} />}</Safe>
         {/* Bì thư lỗi → bỏ qua bì thư, mở thẳng thiệp */}
         <Boundary onError={() => { setEnvState('gone'); setOpened(true); }}>{envState !== 'gone' && <Envelope state={envState} guest={guest} names={names} dateDots={dateDots} T={T} onOpen={openEnvelope} />}</Boundary>
       </div>

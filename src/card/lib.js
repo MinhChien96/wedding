@@ -99,6 +99,8 @@ export function createMusic(url, volume = 70, onChange = () => {}) {
     onChange(v);
   };
   yt.onFail = () => { if (on) { on = false; set(true); } };
+  yt.onStop = () => { if (on) { on = false; onChange(false); } };
   addEventListener('pointerdown', () => { if (on) yt.kick(); }, { passive: true });
-  return { set, get on() { return on; }, load: () => yt.load() };
+  // song: đang dùng bài hát YouTube (false = nhạc dự phòng tự sinh, không hiện tên bài)
+  return { set, get on() { return on; }, get song() { return !yt.failed; }, load: () => yt.load() };
 }

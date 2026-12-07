@@ -6,6 +6,17 @@ export function parseYouTubeId(url) {
   return m ? m[1] : /^[\w-]{11}$/.test(url) ? url : '';
 }
 
+// Trình duyệt trong app trên iPhone (Zalo, Messenger, Facebook…) không cho video phát ngay trong trang:
+// gọi phát là video YouTube bật toàn màn hình. Nhận biết: iOS mà User-Agent không có "Safari/"
+// (Safari, Chrome, Firefox, Edge trên iOS đều có; khung web trong app thì không).
+export const inAppIOS = (() => {
+  try {
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return ios && !/Safari\//.test(ua);
+  } catch { return false; }
+})();
+
 let ytP = null;
 export function loadYT() {
   return (ytP ||= new Promise((resolve, reject) => {
@@ -24,9 +35,11 @@ export class YTAudio {
     this.id = parseYouTubeId(url);
     this.volume = volume;
     this.ok = false;
-    this.failed = !this.id;
+    this.failed = !this.id || inAppIOS; // trong app trên iPhone → dùng nhạc dự phòng, không mở video
     this.want = false; // người dùng muốn nghe
+    this.played = false; // đã thực sự phát được ít nhất một lần
     this.onFail = null;
+    this.onStop = null; // nhạc bị dừng từ bên ngoài (khách đóng video, tạm dừng ở màn hình khoá…)
   }
 
   // Tạo sẵn trình phát (chưa phát) để lần chạm đầu tiên phát được ngay – iOS chỉ cho phát trong thao tác của người dùng
@@ -54,7 +67,14 @@ export class YTAudio {
             if (this.want) this.play();
           },
           onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) this.played = true;
             if (e.data === YT.PlayerState.ENDED) { this.player.seekTo(0); this.player.playVideo(); }
+            // Đang phát mà bị dừng không phải do thiệp (khách đóng video toàn màn hình, bấm dừng ở màn hình khoá)
+            // → coi như khách tắt nhạc, không tự phát lại ở lần chạm sau (tránh video bật lên liên tục khi cuộn)
+            if (e.data === YT.PlayerState.PAUSED && this.want && this.played) {
+              this.want = false;
+              this.onStop?.();
+            }
           },
           onError: (e) => this.fail(e.data),
         },
