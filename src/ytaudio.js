@@ -111,3 +111,56 @@ export class YTAudio {
     this.onFail?.(reason);
   }
 }
+
+// Nhạc nền từ file nhạc đặt trên web (public/music/…): phát được ở mọi trình duyệt, kể cả Zalo/Messenger trên iPhone.
+// Cùng cách dùng với YTAudio: load() / play() / pause() / kick(), lỗi thì gọi onFail, bị dừng từ ngoài thì onStop.
+export class FileAudio {
+  constructor(src, volume = 70) {
+    this.src = src;
+    this.volume = volume;
+    this.failed = !src;
+    this.want = false;
+    this.played = false;
+    this.onFail = null;
+    this.onStop = null;
+  }
+
+  load() {
+    if (this.failed || this.el) return;
+    const a = (this.el = new Audio());
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = Math.min(1, this.volume / 100);
+    a.addEventListener('playing', () => { this.played = true; });
+    // Đang phát mà bị dừng không phải do thiệp (bấm dừng ở màn hình khoá, cuộc gọi đến…) → coi như khách tắt nhạc
+    a.addEventListener('pause', () => { if (this.want && this.played) { this.want = false; this.onStop?.(); } });
+    a.addEventListener('error', () => this.fail(a.error?.code || 'error'));
+    a.src = this.src;
+  }
+
+  play() {
+    this.want = true;
+    this.load();
+    if (this.failed) return;
+    // Trình duyệt chặn phát khi chưa có thao tác chạm → thử lại ở lần chạm sau (kick)
+    this.el.play()?.catch?.(() => {});
+  }
+
+  pause() {
+    this.want = false;
+    this.el?.pause();
+  }
+
+  kick() {
+    if (this.want && this.el && this.el.paused && !this.failed) this.play();
+  }
+
+  fail(reason) {
+    if (this.failed) return;
+    console.warn('Music file unavailable:', reason);
+    this.failed = true;
+    this.want = false;
+    try { this.el?.pause(); this.el?.removeAttribute('src'); } catch { /* bỏ qua */ }
+    this.onFail?.(reason);
+  }
+}

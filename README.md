@@ -12,7 +12,7 @@ Thiệp cưới online một cột kiểu điện thoại (React + Vite), dùng 
 - **Album**: lưới 2 cột đều nhau, ảnh thường khung dọc 3:4, ảnh "to" chiếm cả hàng (4:5). Ảnh lẻ cuối nhóm tự thành ảnh to để lưới không hở. Chỉ để ngắm, không mở ảnh lớn.
 - **Xác nhận tham dự**: đến hay không, mấy người, khách nhà nào, lời chúc gửi Dâu Rể → `wedding/rsvp`.
 - **Hộp mừng cưới**: thẻ ngân hàng + mã VietQR + nút sao chép số tài khoản (mỗi bên một tài khoản).
-- **Nhạc nền**: tiếng của video YouTube (khung ẩn); YouTube lỗi thì dùng nhạc tự sinh.
+- **Nhạc nền**: phát file nhạc trong `public/music/` (chạy được cả trong Zalo / Messenger trên iPhone); không có file thì dùng tiếng video YouTube (khung ẩn, tự bỏ qua trong Zalo / Messenger trên iPhone vì video sẽ bật toàn màn hình); lỗi hết thì dùng nhạc tự sinh. Thêm bài mới: chép file vào `public/music/` (nên nén AAC ~112 kbps: `afconvert -f m4af -d aac -b 112000 bai.mp3 public/music/bai.m4a`), rồi điền đường dẫn `/music/bai.m4a` ở ô File nhạc trong trang quản trị.
 - **Thiệp riêng từng khách** (`?g=<mã>`): bì thư và lời mời ghi đúng tên, tự đổi "Kính / Thân" theo xưng hô, lời nhắn riêng, chỉ hiện lễ của bên mời. Link cũ `?to=Tên&side=trai` vẫn dùng được.
 - **Ô xem trước khi gửi link** (Zalo, Messenger, Facebook): ảnh `public/og.jpg`; với link riêng, `middleware.js` (Vercel) điền tên khách, giờ và nơi tiệc vào tiêu đề / mô tả.
 
@@ -21,7 +21,7 @@ Thiệp cưới online một cột kiểu điện thoại (React + Vite), dùng 
 Đăng nhập bằng tài khoản quản trị (tên đăng nhập `chixi`). Mật khẩu không nằm trong code: tài khoản là tài khoản Email/Mật khẩu `chixi@wedding.admin` của Firebase Authentication; tài khoản tạo tay ở Firebase Console → Authentication → Users → **Add user** (trang quản trị không tự tạo tài khoản). Đổi mật khẩu / xoá tài khoản ở Firebase Console → Authentication → Users.
 
 - **💌 Xác nhận**: tổng số người sẽ đến, theo nhà trai / nhà gái / cả hai bên, số không đến; danh sách từng khách kèm lời chúc, lọc, tìm kiếm, xuất Excel, xoá.
-- **📝 Nội dung**: tên cô dâu chú rể, thứ bậc, ngày cưới chính, bố mẹ & địa chỉ hai nhà, các lễ / tiệc (thêm, xoá, sắp xếp; giờ, nơi, địa chỉ, link Google Maps), mọi câu chữ trên thiệp, câu thơ album, tài khoản mừng cưới (chọn ngân hàng → mã QR tự đúng), nhạc nền YouTube, ẩn / hiện từng phần.
+- **📝 Nội dung**: tên cô dâu chú rể, thứ bậc, ngày cưới chính, bố mẹ & địa chỉ hai nhà, các lễ / tiệc (thêm, xoá, sắp xếp; giờ, nơi, địa chỉ, link Google Maps), mọi câu chữ trên thiệp, câu thơ album, tài khoản mừng cưới (chọn ngân hàng → mã QR tự đúng), nhạc nền (file nhạc hoặc YouTube), ẩn / hiện từng phần.
 - **🖼️ Hình ảnh**: tải ảnh lên (tự thu nhỏ trên máy: rộng 1440px + ảnh nhỏ rộng 720px, nét trên điện thoại; ảnh tải lên bản cũ cỡ nhỏ có dấu ⚠️ → "Thay bằng ảnh nét hơn" giữ nguyên vị trí, hoặc "Dùng ảnh có sẵn" khi trùng ảnh trong album có sẵn), chọn ảnh bìa / Save the Date / ảnh cảm ơn, thêm – bớt – sắp xếp album, bật "ảnh to", **chỉnh vị trí ảnh**: kéo ảnh trong khung đúng tỉ lệ trên thiệp + thanh phóng to.
 - **👥 Khách mời**: thêm khách (xưng hô, tên, mời kèm, nhà trai / gái, lời nhắn riêng), nhập nhiều khách từ Excel, copy lời mời / gửi qua Zalo – Messenger, mã QR in kèm thiệp giấy, theo dõi đã gửi / đã xem / đã xác nhận, xuất Excel, mẫu tin nhắn sửa được.
 - Thanh dưới đáy: **Xem thử** (mở thiệp với bản đang sửa, chưa lưu), **Lưu** (khách mở thiệp thấy ngay bản mới).

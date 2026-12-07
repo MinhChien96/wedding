@@ -36,7 +36,7 @@ export default function Card({ site, guest }) {
   const [giftSide, setGiftSide] = useState('');
   const [rsvpSide, setRsvpSide] = useState({ side: guest.side, n: 0 });
   const [rsvpOpen, setRsvpOpen] = useState(false);
-  const music = useMemo(() => createMusic(S.music.youtube, 70, setMusicOn), [S.music.youtube]);
+  const music = useMemo(() => createMusic(S.music.youtube, 70, setMusicOn, S.music.file), [S.music.youtube, S.music.file]);
   const musicTouched = useRef(false);
 
   // Khách nhà gái: nhà gái đứng trước

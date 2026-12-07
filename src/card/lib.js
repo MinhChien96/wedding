@@ -3,7 +3,7 @@ import { ROOT, rest, deviceUid } from '../fbconfig.js';
 import { guestLabel, guestFull, withText, greeting, isGuestId, publicRecord } from '../guests.js';
 import { vnDate } from '../site.js';
 import { Music } from '../audio.js';
-import { YTAudio } from '../ytaudio.js';
+import { FileAudio, YTAudio } from '../ytaudio.js';
 
 export const SIDES = { trai: 'Nhà trai', gai: 'Nhà gái' };
 export const params = new URLSearchParams(location.search);
@@ -84,23 +84,32 @@ export function burst(host, icons = ['💗', '💖', '💕', '🌸']) {
   }
 }
 
-// ---------- Nhạc nền: tiếng của video YouTube, lỗi thì dùng nhạc tự sinh ----------
-export function createMusic(url, volume = 70, onChange = () => {}) {
+// ---------- Nhạc nền: file nhạc (nếu có) → tiếng video YouTube → nhạc tự sinh ----------
+// Nguồn nào lỗi thì tự chuyển sang nguồn kế tiếp. YouTube tự bỏ qua trong Zalo/Messenger trên iPhone.
+export function createMusic(url, volume = 70, onChange = () => {}, file = '') {
   const synth = new Music();
-  const yt = new YTAudio(url, volume);
+  const srcs = [new FileAudio(file, volume), new YTAudio(url, volume)];
+  let cur = srcs.find((s) => !s.failed) || null;
   let on = false;
   const set = (v) => {
     if (v === on) return;
     on = v;
-    // Luôn mở khoá âm thanh trong thao tác chạm, để nếu YouTube lỗi về sau vẫn phát được nhạc dự phòng
+    // Luôn mở khoá âm thanh trong thao tác chạm, để nếu bài hát lỗi về sau vẫn phát được nhạc dự phòng
     if (!synth.ctx) synth.init();
     synth.ctx.resume();
-    if (!yt.failed) { if (v) yt.play(); else yt.pause(); } else if (v) synth.start(); else synth.stop();
+    if (cur) { if (v) cur.play(); else cur.pause(); } else if (v) synth.start(); else synth.stop();
     onChange(v);
   };
-  yt.onFail = () => { if (on) { on = false; set(true); } };
-  yt.onStop = () => { if (on) { on = false; onChange(false); } };
-  addEventListener('pointerdown', () => { if (on) yt.kick(); }, { passive: true });
-  // song: đang dùng bài hát YouTube (false = nhạc dự phòng tự sinh, không hiện tên bài)
-  return { set, get on() { return on; }, get song() { return !yt.failed; }, load: () => yt.load() };
+  for (const s of srcs) {
+    s.onFail = () => {
+      if (s !== cur) return;
+      cur = srcs.find((x) => !x.failed) || null;
+      cur?.load();
+      if (on) { on = false; set(true); }
+    };
+    s.onStop = () => { if (s === cur && on) { on = false; onChange(false); } };
+  }
+  addEventListener('pointerdown', () => { if (on) cur?.kick(); }, { passive: true });
+  // song: đang phát bài hát (false = nhạc dự phòng tự sinh, không hiện tên bài)
+  return { set, get on() { return on; }, get song() { return !!cur; }, load: () => cur?.load() };
 }

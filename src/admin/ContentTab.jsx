@@ -112,7 +112,10 @@ export default function ContentTab({ draft: S, setDraft }) {
 
       <Card title="🎵 Nhạc nền">
         <div className="ad-grid">
-          <Field label="Link YouTube" value={S.music.youtube} onChange={set('music.youtube')} placeholder="https://youtu.be/…" />
+          <Field label="File nhạc" value={S.music.file} onChange={set('music.file')} placeholder="/music/ten-bai.mp3"
+            hint="Ưu tiên phát file này (chạy được cả trong Zalo). File đặt trong thư mục public/music của code. Để trống thì dùng YouTube." />
+          <Field label="Link YouTube" value={S.music.youtube} onChange={set('music.youtube')} placeholder="https://youtu.be/…"
+            hint="Dùng khi không có file nhạc. Trong Zalo/Messenger trên iPhone, YouTube không phát được nên thiệp dùng nhạc dự phòng." />
           <Field label="Tên bài hát" value={S.music.title} onChange={set('music.title')} />
         </div>
       </Card>

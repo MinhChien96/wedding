@@ -56,7 +56,7 @@ const BASE = {
   events: WEDDING.events,
   gifts: WEDDING.gifts,
   verse: WEDDING.verse,
-  music: { youtube: WEDDING.music.youtube, title: WEDDING.music.title },
+  music: { youtube: WEDDING.music.youtube, title: WEDDING.music.title, file: WEDDING.music.file || '' },
   texts: TEXT_DEFAULTS,
   show: Object.fromEntries(Object.keys(SECTIONS).map((k) => [k, true])),
   cover: pic(WEDDING.photos.cover, 50, 30),

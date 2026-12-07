@@ -13,8 +13,8 @@ export const WEDDING = {
   brideFull: 'Nguyễn Xim',
   // Ngày giờ chính (giờ Việt Nam): bìa thiệp và đếm ngược khi link không ghi bên nào
   at: '2026-12-20T11:00',
-  // Nhạc nền: phát tiếng của video YouTube (khung video ẩn). Không phát được thì dùng nhạc tự sinh.
-  music: { youtube: 'https://youtu.be/IOe0tNoUGv8', title: 'I Do – Đức Phúc', volume: 70 },
+  // Nhạc nền: file nhạc trong public/music (nếu có) → tiếng video YouTube (khung video ẩn) → nhạc tự sinh.
+  music: { file: '/music/xung-doi-cuoi-thoi.m4a', youtube: 'https://youtu.be/BnfaIDwb-y0', title: 'Xứng đôi cưới thôi', volume: 70 },
   // Câu thơ trên album ảnh
   verse: 'Hôn nhân là chuyện cả đời,\nYêu người vừa ý, cưới người mình thương…',
   families: [
