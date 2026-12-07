@@ -360,6 +360,12 @@
 .cd-gcard { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border-radius: 22px; background: #fff; border: 1px solid var(--line); }
 .cd-gwho { margin: 0; font-weight: 700; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose-deep); }
 .cd-qr { display: block; width: 100%; max-width: 340px; aspect-ratio: 1; object-fit: contain; border-radius: 18px; background: #fff; }
+/* Khung VietQR tự ghép (540×540 như ảnh VietQR): mã QR trơn 490px có lề 10px → đặt vừa ô viền; logo ngân hàng bên phải vạch ngăn */
+.cd-qrf { position: relative; overflow: hidden; }
+.cd-qrf img { position: absolute; display: block; }
+.cd-qrf .qf-bg { inset: 0; width: 100%; height: 100%; }
+.cd-qrf .qf-qr { left: 15.63%; top: 16%; width: 68.92%; height: 68.92%; }
+.cd-qrf .qf-bank { left: 53.3%; top: 90.6%; height: 6.4%; width: auto; }
 .cd-acc { margin: -4px 0 0; font-size: 15px; line-height: 1.6; letter-spacing: 0.06em; }
 .cd-acc b { font-size: 14px; letter-spacing: 0.08em; color: var(--rose-deep); }
 

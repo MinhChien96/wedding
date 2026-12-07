@@ -45,6 +45,12 @@ export const WEDDING = {
 };
 
 // Ngân hàng hay dùng (mã BIN cho mã QR chuyển khoản VietQR)
+// Logo ngân hàng mới hơn logo trong ảnh mã QR của VietQR (VietQR vẫn dùng logo cũ): ngân hàng có ở đây thì thiệp
+// lấy mã QR trơn (qr_only) đặt vào khung VietQR (public/banks/vietqr-frame.svg) với logo này. Logo lấy từ trang chính thức của ngân hàng.
+export const BANK_LOGOS = {
+  970408: { src: '/banks/gpbank.svg', name: 'GPBank' }, // gpbank.com.vn – logo cam mới
+};
+
 export const BANKS = [
   ['Vietcombank', '970436'], ['VietinBank', '970415'], ['BIDV', '970418'], ['Agribank', '970405'], ['Techcombank', '970407'],
   ['MB Bank', '970422'], ['MBV (OceanBank)', '970414'], ['ACB', '970416'], ['VPBank', '970432'], ['TPBank', '970423'], ['Sacombank', '970403'],

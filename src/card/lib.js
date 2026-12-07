@@ -67,7 +67,7 @@ export function addToCalendar(ev, couple) {
   }
 }
 export const dirUrl = (ev) => ev.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([ev.place, ev.address].filter(Boolean).join(', '))}`;
-export const qrUrl = (g, couple) => `https://img.vietqr.io/image/${encodeURIComponent(g.bankId)}-${encodeURIComponent(g.account)}-compact.png?addInfo=${encodeURIComponent(`Mung cuoi ${couple.replace('&', '')}`)}&accountName=${encodeURIComponent(g.owner || '')}`;
+export const qrUrl = (g, couple, tpl = 'compact') => `https://img.vietqr.io/image/${encodeURIComponent(g.bankId)}-${encodeURIComponent(g.account)}-${tpl}.png?addInfo=${encodeURIComponent(`Mung cuoi ${couple.replace('&', '')}`)}&accountName=${encodeURIComponent(g.owner || '')}`;
 
 // ---------- Tim bay lên khi gửi xác nhận / mở hộp mừng cưới ----------
 export function burst(host, icons = ['💗', '💖', '💕', '🌸']) {
