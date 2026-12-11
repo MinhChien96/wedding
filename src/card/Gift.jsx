@@ -15,10 +15,10 @@ function GiftCard({ g, couple }) {
         // Khung giống hệt ảnh VietQR (logo VietQR, viền, napas 247) – chỉ thay logo ngân hàng bằng logo mới
         <div className="cd-qr cd-qrf" role="img" aria-label={`Mã QR chuyển khoản cho ${g.who}`}>
           <img className="qf-bg" src="/banks/vietqr-frame.svg" alt="" />
-          <img className="qf-qr" src={qrUrl(g, couple, 'qr_only')} alt="" />
+          <img className="qf-qr" src={qrUrl(g, 'qr_only')} alt="" />
           <img className="qf-bank" src={logo.src} alt={logo.name} />
         </div>
-      ) : <img className="cd-qr" alt={`Mã QR chuyển khoản cho ${g.who}`} src={qrUrl(g, couple)} />)}
+      ) : <img className="cd-qr" alt={`Mã QR chuyển khoản cho ${g.who}`} src={qrUrl(g)} />)}
       <p className="cd-acc">{!g.bankId && <><b>{g.bank}</b><br /></>}<b>{g.owner}</b><br />{String(g.account).replace(/(\d{4})(?=\d)/g, '$1 ')}</p>
       <button className="cd-btn primary" onClick={copy}>{copied ? '✅ Đã sao chép số tài khoản' : '📋 Sao chép số tài khoản'}</button>
     </div>
